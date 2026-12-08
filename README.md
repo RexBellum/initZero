@@ -62,4 +62,4 @@ Launch ` .\\build\\Debug\\initZeroGUI.exe` (without the leading space) for the n
 The recovery model is an in-memory decision scaffold for a future explicitly adopted current-user Run value. It does not capture, save, delete or restore actual registry values.
 
 ## Primary GUI direction
-WinUI 3 with C++/WinRT is the selected Control Center framework. The current CMake CLI and Win32 inventory remain functional; the WinUI project has not been scaffolded yet. See [migration plan](docs/WINUI_MIGRATION.md), [design system](docs/UI_DESIGN.md) and [architecture decisions](docs/DECISIONS.md).
+WinUI 3 with C++/WinRT is the selected Control Center framework. The current CMake CLI and Win32 inventory remain functional; the generated WinUI project and Control Center source are integrated; build/runtime validation is pending. See [Control Center build instructions](apps/control-center/README.md). See [migration plan](docs/WINUI_MIGRATION.md), [design system](docs/UI_DESIGN.md) and [architecture decisions](docs/DECISIONS.md).
