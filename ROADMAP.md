@@ -24,9 +24,11 @@
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
   - [x] Experimental native inventory window and background refresh.
   - [x] Owner approved WinUI 3 / C++/WinRT; architecture, design tokens and migration plan documented.
-  - [ ] Reusable Windows adapter library and application facade.
-  - [ ] Template-based WinUI project, pinned dependencies and independent CI.
-  - [ ] Navigation shell, theme resources, inventory page, profile editor, transition preview and recovery view.
+  - [x] Reusable Windows adapter library and application facade (native CI passed).
+  - [x] Owner-generated WinUI project, template-pinned dependencies and native linking integrated.
+  - [ ] WinUI compilation, deployment and independent CI.
+  - [x] Navigation shell, theme resources and live inventory source integrated; runtime validation pending.
+  - [ ] Profile editor, transition preview and recovery view.
   - [ ] DPI/accessibility, desktop runtime validation, performance measurements and tray.
 - [ ] 0.5: capture, telemetry and conditional launch.
 - [ ] 0.6+: optional environment modules.
