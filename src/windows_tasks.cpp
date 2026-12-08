@@ -47,6 +47,24 @@ void walk(ITaskFolder* folder,StartupInventory& out,unsigned depth) {
                 else if(enabled_trigger) entry.state=EntryState::enabled;
                 else if(!unknown_trigger) entry.state=EntryState::disabled;
             }
+            entry.state_evidence=L"Task and relevant trigger configuration";
+            ComPtr<IActionCollection> actions;
+            LONG action_count=0;
+            if(SUCCEEDED(definition->get_Actions(actions.GetAddressOf())) && SUCCEEDED(actions->get_Count(&action_count))) {
+                for(LONG k=1;k<=action_count;++k) {
+                    ComPtr<IAction> action; TASK_ACTION_TYPE type{};
+                    if(FAILED(actions->get_Item(k,action.GetAddressOf())) || FAILED(action->get_Type(&type)) || type!=TASK_ACTION_EXEC) continue;
+                    ComPtr<IExecAction> exec;
+                    if(FAILED(action.As(&exec))) continue;
+                    BSTR value=nullptr;
+                    if(SUCCEEDED(exec->get_Path(&value)) && value) {
+                        std::wstring candidate=executable_candidate(L"\""+std::wstring(value,SysStringLen(value))+L"\"");
+                        if(!candidate.empty()) entry.task_executables.push_back(std::move(candidate));
+                    }
+                    SysFreeString(value);
+                }
+                if(action_count==1 && entry.task_executables.size()==1) entry.executable=entry.task_executables.front();
+            }
             out.entries.push_back(std::move(entry));
         }
     } else warning(out,L"Task enumeration",hr);

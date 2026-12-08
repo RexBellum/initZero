@@ -18,3 +18,6 @@ ctest --test-dir build -C Debug --output-on-failure
 ```
 
 Scan as a normal user. Access errors are reported and may mean incomplete inventory; exit code 1 indicates warnings. Output can contain local paths, so review before sharing. License not yet selected.
+
+## Application intelligence
+Task executable actions are inspected without execution. Current-session processes are enumerated using limited query access and correlated by path only; a match does not establish ownership or management eligibility. Every entry requires review; no automatic protection classification is implemented. GitHub Actions builds and tests on Windows and Linux (portable core only). Runtime discovery still needs Windows validation.

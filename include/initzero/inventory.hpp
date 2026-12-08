@@ -9,6 +9,10 @@ struct StartupEntry {
     EntryKind kind = EntryKind::run;
     EntryState state = EntryState::unknown;
     bool possible_duplicate = false;
+    std::vector<std::wstring> task_executables;
+    std::vector<unsigned long> matching_pids;
+    std::wstring state_evidence;
+    bool review_required = true;
 };
 struct StartupInventory {
     std::vector<StartupEntry> entries;

@@ -5,8 +5,10 @@
   - [x] Visible scheduled logon/boot tasks with configured trigger state.
   - [x] Conservative executable candidate and possible duplicate flags.
   - [x] Portable planner and inventory test source.
-  - [ ] Windows build and runtime verification.
-  - [ ] Registry/folder enabled-state evidence, task executable actions, publisher/signature and process correlation.
+  - [x] Windows and portable build/test workflow configured.
+  - [x] Scheduled task executable hints and current-session path correlation.
+  - [ ] Windows build results and runtime verification.
+  - [ ] Registry/folder enabled-state evidence, publisher/signature, verified process identity and protection classification.
 - [ ] 0.2: reversible adoption, recovery journal, profile persistence and sign-in selection.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
