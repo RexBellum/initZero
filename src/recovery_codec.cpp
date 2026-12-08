@@ -1,0 +1,37 @@
+#include "initzero/recovery_codec.hpp"
+#include <istream>
+#include <ostream>
+#include <sstream>
+namespace initzero {
+namespace {
+constexpr size_t limit=65536;
+bool valid(const RecoveryRecord& r){
+    if(r.original.value_name.empty()||r.original.value_name.size()>16383||r.original.bytes.empty()||r.original.bytes.size()>limit)return false;
+    if(r.original.type!=1&&r.original.type!=2)return false;
+    if(r.stage!=JournalStage::captured&&r.stage!=JournalStage::intent_recorded&&r.stage!=JournalStage::change_verified&&r.stage!=JournalStage::restored)return false;
+    for(auto c:r.original.value_name)if(c==0||static_cast<uint32_t>(c)>0xffff)return false;
+    return true;
+}
+void put(std::ostream& out,uint32_t v){for(int i=0;i<4;++i)out.put(static_cast<char>((v>>(8*i))&255));}
+bool get(std::istream& in,uint32_t& v){v=0;for(int i=0;i<4;++i){auto c=in.get();if(c==std::char_traits<char>::eof())return false;v|=static_cast<uint32_t>(c)<<(8*i);}return true;}
+}
+bool write_recovery(std::ostream& out,const RecoveryRecord& r,std::string& error){
+    if(!valid(r)){error="Invalid recovery record";return false;}
+    out.write("IZR1",4);put(out,static_cast<uint32_t>(r.stage));put(out,r.original.type);
+    put(out,static_cast<uint32_t>(r.original.value_name.size()));put(out,static_cast<uint32_t>(r.original.bytes.size()));
+    for(auto c:r.original.value_name)put(out,static_cast<uint32_t>(c));
+    out.write(reinterpret_cast<const char*>(r.original.bytes.data()),static_cast<std::streamsize>(r.original.bytes.size()));
+    if(!out){error="Recovery write failed";return false;}error.clear();return true;
+}
+bool read_recovery(std::istream& in,RecoveryRecord& r,std::string& error){
+    auto fail=[&]{error="Invalid or truncated recovery record";return false;};
+    char magic[4];if(!in.read(magic,4)||std::string(magic,4)!="IZR1")return fail();
+    uint32_t stage,type,name_size,bytes;
+    if(!get(in,stage)||!get(in,type)||!get(in,name_size)||!get(in,bytes)||stage>3||name_size==0||name_size>16383||bytes==0||bytes>limit)return fail();
+    RecoveryRecord temp;temp.stage=static_cast<JournalStage>(stage);temp.original.type=type;
+    for(uint32_t i=0;i<name_size;++i){uint32_t c;if(!get(in,c)||c==0||c>0xffff)return fail();temp.original.value_name.push_back(static_cast<wchar_t>(c));}
+    temp.original.bytes.resize(bytes);
+    if(!in.read(reinterpret_cast<char*>(temp.original.bytes.data()),bytes)||in.peek()!=std::char_traits<char>::eof()||in.bad()||!valid(temp))return fail();
+    r=std::move(temp);error.clear();return true;
+}
+}
