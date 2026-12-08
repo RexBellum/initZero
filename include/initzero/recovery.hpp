@@ -3,7 +3,7 @@
 #include <vector>
 #include <cstdint>
 namespace initzero {
-// In-memory design model only. No mutation or disk persistence is implemented.
+// Recovery record model; no registry mutation implemented.
 enum class JournalStage { captured, intent_recorded, change_verified, restored };
 enum class RecoveryDecision { no_action, restore_candidate, conflict, already_restored };
 struct RegistrySnapshot {
@@ -16,6 +16,8 @@ struct RegistrySnapshot {
 struct RecoveryRecord {
     RegistrySnapshot original;
     JournalStage stage=JournalStage::captured;
+    std::wstring owner_sid; // Empty only for legacy/synthetic records.
+    std::uint32_t registry_view=64; // Fixed HKCU Run scope.
 };
 // An absent value is represented by nullptr. Does not authorize restoration.
 RecoveryDecision assess_recovery(const RecoveryRecord& record,const RegistrySnapshot* observed);
