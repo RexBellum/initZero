@@ -2,3 +2,19 @@
 /out/
 /.vs/
 CMakeUserPresets.json
+@'
+
+# Visual Studio and WinUI
+.vs/
+*.vcxproj.user
+*.suo
+*.user
+**/x64/
+**/Debug/
+**/Release/
+**/Generated Files/
+**/AppPackages/
+**/BundleArtifacts/
+**/packages/
+**/.initzero-backup-*/
+'@ | Add-Content .gitignore
