@@ -13,6 +13,10 @@
   - [x] Conservative StartupApproved marker evidence for Run and Startup folders.
   - [ ] Validate StartupApproved mappings on Windows; verified signer/process identity and protection classification.
 - [ ] 0.2: reversible adoption, recovery journal, profile persistence and sign-in selection.
+  - [x] Versioned profile stream parser/serializer and validation.
+  - [x] Example configuration and simulated CLI transition preview.
+  - [ ] Atomic profile storage, editing commands, stable executable identity mapping and live preview.
+  - [ ] Recovery journal and reversible adoption.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
 - [ ] 0.5: capture, telemetry and conditional launch.
