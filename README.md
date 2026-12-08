@@ -21,3 +21,6 @@ Scan as a normal user. Access errors are reported and may mean incomplete invent
 
 ## Application intelligence
 Task executable actions are inspected without execution. Current-session processes are enumerated using limited query access and correlated by path only; a match does not establish ownership or management eligibility. Every entry requires review; no automatic protection classification is implemented. GitHub Actions builds and tests on Windows and Linux (portable core only). Runtime discovery still needs Windows validation.
+
+## Optional metadata
+Run `initZero.exe --metadata` for file version company/product claims and cached/offline Authenticode checks of resolved executable hints. No online revocation checking; catalog-only signatures may be missed. Fixed-drive paths only, direct reparse points skipped; parent junctions are not fully handled. Metadata is not verified publisher identity or management permission. CI run #1 passed Windows and portable tests.
