@@ -10,7 +10,8 @@
   - [x] First Windows and portable CI build/test baseline passed.
   - [x] Optional file metadata and offline signature trust hints.
   - [ ] Windows desktop validation of new features.
-  - [ ] Registry/folder enabled-state evidence, verified signer identity, verified process identity and protection classification.
+  - [x] Conservative StartupApproved marker evidence for Run and Startup folders.
+  - [ ] Validate StartupApproved mappings on Windows; verified signer/process identity and protection classification.
 - [ ] 0.2: reversible adoption, recovery journal, profile persistence and sign-in selection.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
