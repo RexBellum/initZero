@@ -46,9 +46,9 @@
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="OverviewItem" Content="Overview" Tag="Overview" Icon="Home"/>
                 <NavigationViewItem x:Name="StartupItem" Content="Startup" Tag="Startup" Icon="Play"/>
-                <NavigationViewItem Content="Applications" Tag="Applications" Icon="AllApps"/>
+                <NavigationViewItem x:Name="ApplicationsItem" Content="Applications" Tag="Applications" Icon="AllApps"/>
                 <NavigationViewItem x:Name="ProfilesItem" Content="Profiles" Tag="Profiles" Icon="Contact"/>
-                <NavigationViewItem Content="Transitions" Tag="Transitions" Icon="SwitchApps"/>
+                <NavigationViewItem x:Name="TransitionsItem" Content="Transitions" Tag="Transitions" Icon="SwitchApps"/>
                 <NavigationViewItem Content="Resources" Tag="Resources" Icon="View"/>
                 <NavigationViewItem Content="Recovery" Tag="Recovery" Icon="Repair"/>
                 <NavigationViewItem Content="History" Tag="History" Icon="Clock"/>
@@ -132,11 +132,51 @@
                                 <ComboBox x:Name="GlobalPolicy" Header="Global policy" SelectedIndex="0"><ComboBoxItem Content="Normal"/><ComboBoxItem Content="Persistent"/><ComboBoxItem Content="Protected"/></ComboBox>
                                 <Button Content="Apply policy" Click="OnApplyPolicy"/>
                                 <TextBlock Text="Protected policy removes existing profile assignments." TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
-                                <TextBlock x:Name="ProfileContents" FontFamily="Consolas" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                <ComboBox x:Name="ProfileSelector" Header="Existing profiles" SelectionChanged="OnProfileSelected" HorizontalAlignment="Stretch"/><TextBlock x:Name="ProfileCards" TextWrapping="Wrap"/><ComboBox x:Name="AssignmentSelector" Header="Registered applications" SelectionChanged="OnAssignmentSelected" HorizontalAlignment="Stretch"/><TextBlock x:Name="ProfileContents" FontFamily="Consolas" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                             </StackPanel></ContentControl>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
+                <ScrollViewer x:Name="ApplicationsPanel" Grid.Row="1" Visibility="Collapsed">
+    <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+        <TextBlock Text="Open a profile configuration in Profiles first. Bindings are stored beside that file." TextWrapping="Wrap"/>
+        <Button Content="Open Profiles" Click="OnOpenProfiles"/>
+        <Border Background="{ThemeResource InitPanel}" CornerRadius="12" Padding="20">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Application catalog" FontSize="20"/>
+                <TextBox x:Name="CatalogId" Header="New application ID"/>
+                <Button Content="Register application" Click="OnCatalogAdd"/>
+                <ComboBox x:Name="CatalogSelector" Header="Registered application" SelectionChanged="OnCatalogSelected" HorizontalAlignment="Stretch"/>
+                <TextBox x:Name="ExecutablePath" Header="Absolute executable path"/>
+                <ComboBox x:Name="DiscoveredSelector" Header="Discovered executable hints" HorizontalAlignment="Stretch"/>
+                <Button Content="Use selected discovery hint" Click="OnUseDiscovery"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Save binding" Click="OnSaveBinding"/>
+                    <Button Content="Remove binding" Click="OnRemoveBinding"/>
+                </StackPanel>
+                <TextBlock x:Name="CatalogMessage" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
+                <TextBlock x:Name="CatalogContents" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontFamily="Consolas"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</ScrollViewer>
+<ScrollViewer x:Name="TransitionsPanel" Grid.Row="1" Visibility="Collapsed">
+    <StackPanel Spacing="16">
+        <TextBlock Text="LIVE DRY RUN — No applications will be launched or closed." Foreground="{ThemeResource InitAccent}" TextWrapping="Wrap"/>
+        <ComboBox x:Name="CurrentProfile" Header="Current profile (assumed)" HorizontalAlignment="Stretch"/>
+        <ComboBox x:Name="TargetProfile" Header="Target profile" HorizontalAlignment="Stretch"/>
+        <Button x:Name="PreviewButton" Content="Generate live preview" Click="OnPreview"/>
+        <TextBlock x:Name="PreviewMessage" TextWrapping="Wrap"/>
+        <Grid ColumnSpacing="12" RowSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <Border Grid.Row="0" Grid.Column="0" Padding="16" CornerRadius="12" Background="{ThemeResource InitPanel}"><StackPanel Spacing="8"><TextBlock Text="CLOSE CANDIDATES" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="CloseCandidates" Text="—" TextWrapping="Wrap"/></StackPanel></Border>
+<Border Grid.Row="0" Grid.Column="1" Padding="16" CornerRadius="12" Background="{ThemeResource InitPanel}"><StackPanel Spacing="8"><TextBlock Text="POSSIBLE LAUNCHES" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="LaunchCandidates" Text="—" TextWrapping="Wrap"/></StackPanel></Border>
+<Border Grid.Row="1" Grid.Column="0" Padding="16" CornerRadius="12" Background="{ThemeResource InitPanel}"><StackPanel Spacing="8"><TextBlock Text="RETAIN" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="RetainCandidates" Text="—" TextWrapping="Wrap"/></StackPanel></Border>
+<Border Grid.Row="1" Grid.Column="1" Padding="16" CornerRadius="12" Background="{ThemeResource InitPanel}"><StackPanel Spacing="8"><TextBlock Text="UNKNOWN / NOT OBSERVED" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="UnknownCandidates" Text="—" TextWrapping="Wrap"/></StackPanel></Border>
+        </Grid>
+    </StackPanel>
+</ScrollViewer>
                 <TextBlock x:Name="Placeholder" Grid.Row="1" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
                 <TextBlock x:Name="Status" Grid.Row="2" Text="Read-only · No system changes" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
             </Grid>
