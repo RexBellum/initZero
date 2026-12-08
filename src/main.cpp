@@ -1,10 +1,43 @@
 #include "initzero/windows_startup.hpp"
 #include <iostream>
+#include <filesystem>
+#include <string_view>
+#include <fstream>
+#include "initzero/profiles.hpp"
+namespace {
+std::string ascii_id(const wchar_t* input) {
+    std::string result;
+    for(;*input;++input) { if(*input>127 || *input<0) return {}; result.push_back(static_cast<char>(*input)); }
+    return result;
+}
+int preview(int argc,wchar_t** argv) {
+    if(argc<5) { std::cerr<<"Usage: initZero.exe --preview FILE CURRENT TARGET [RUNNING_ID ...]\n"; return 2; }
+    std::ifstream file{std::filesystem::path(argv[2])};
+    initzero::ProfileStore store; std::string error;
+    if(!initzero::read_profiles(file,store,error)) { std::cerr<<error<<'\n'; return 2; }
+    auto current=ascii_id(argv[3]),target=ascii_id(argv[4]);
+    if(!store.profiles.contains(current)||!store.profiles.contains(target)) { std::cerr<<"Unknown profile\n"; return 2; }
+    initzero::AppIds running;
+    for(int i=5;i<argc;++i) {
+        auto id=ascii_id(argv[i]);
+        if(!store.catalog.contains(id)) { std::cerr<<"Unknown running application ID\n"; return 2; }
+        running.insert(id);
+    }
+    auto p=initzero::plan(store.profiles.at(current),store.profiles.at(target),running,store.persistent,store.protected_apps);
+    std::cout<<"init(0) | DRY RUN | "<<current<<" -> "<<target<<"\n";
+    for(const auto& id:p.close) std::cout<<"CLOSE  "<<id<<'\n';
+    for(const auto& id:p.retain) std::cout<<"RETAIN "<<id<<'\n';
+    for(const auto& id:p.launch) std::cout<<"LAUNCH "<<id<<'\n';
+    std::cout<<"Simulated running IDs; no processes or settings changed.\n";
+    return 0;
+}
+}
 #include <string_view>
 #include <map>
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc>1 && std::wstring_view(argv[1])==L"--preview") return preview(argc,argv);
     bool metadata=false;
     for(int i=1;i<argc;++i) {
         if(std::wstring_view(argv[i])==L"--metadata") metadata=true;
