@@ -16,7 +16,8 @@
   - [x] Versioned profile stream parser/serializer and validation.
   - [x] Example configuration and simulated CLI transition preview.
   - [x] Explicit path bindings and live read-only transition preview.
-  - [ ] Atomic profile storage, editing commands, verified executable identity and active session tracking.
+  - [x] Validated CLI profile edits and same-directory configuration replacement.
+  - [ ] Windows storage integration tests, concurrent edit protection, binding edits, verified executable identity and active session tracking.
   - [ ] Recovery journal and reversible adoption.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
