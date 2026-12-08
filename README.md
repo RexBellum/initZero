@@ -5,7 +5,7 @@
 A native Windows session orchestration utility. Define purpose-built profiles, manage startup applications and dynamically transition between workspaces.
 
 ## Status
-Read-only prototype. Registry Run/RunOnce, user/common Startup folders and visible scheduled boot/logon tasks are inventoried. Registry and folder enabled state remains unknown. Task state reflects configured triggers, not whether a task will actually run for this user. Executable candidates are conservative hints, not verified identities. Duplicate flags mean matching path strings only. No settings are changed or processes launched/terminated.
+Read-only prototype. Registry Run/RunOnce, user/common Startup folders and visible scheduled boot/logon tasks are inventoried. Registry Run and Startup folder state may have heuristic evidence from undocumented StartupApproved binary markers 02/03; missing or unfamiliar records remain unknown. RunOnce remains unknown. This evidence is not authoritative and is never used to modify settings. Task state reflects configured triggers, not whether a task will actually run for this user. Executable candidates are conservative hints, not verified identities. Duplicate flags mean matching path strings only. No settings are changed or processes launched/terminated.
 
 ## Build
 Windows 10/11 x64, Visual Studio 2022 (Desktop development with C++), CMake 3.25+.
