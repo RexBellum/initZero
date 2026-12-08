@@ -15,7 +15,7 @@ int wmain(int argc,wchar_t** argv) {
     auto inventory=initzero::scan_startup();
     initzero::correlate_current_session(inventory);
     for(const auto& e:inventory.entries) {
-        auto state=e.state==initzero::EntryState::enabled?L"enabled trigger":e.state==initzero::EntryState::disabled?L"disabled trigger/task":L"unknown";
+        auto state=e.state==initzero::EntryState::enabled?L"enabled evidence":e.state==initzero::EntryState::disabled?L"disabled evidence":L"unknown";
         std::wcout<<e.source<<L" | "<<e.name<<L" | "<<state;
         if(!e.executable.empty()) std::wcout<<L" | "<<e.executable;
         if(!e.state_evidence.empty()) std::wcout<<L" | "<<e.state_evidence;
