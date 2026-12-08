@@ -15,7 +15,8 @@
 - [ ] 0.2: reversible adoption, recovery journal, profile persistence and sign-in selection.
   - [x] Versioned profile stream parser/serializer and validation.
   - [x] Example configuration and simulated CLI transition preview.
-  - [ ] Atomic profile storage, editing commands, stable executable identity mapping and live preview.
+  - [x] Explicit path bindings and live read-only transition preview.
+  - [ ] Atomic profile storage, editing commands, verified executable identity and active session tracking.
   - [ ] Recovery journal and reversible adoption.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
