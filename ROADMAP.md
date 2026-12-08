@@ -7,8 +7,10 @@
   - [x] Portable planner and inventory test source.
   - [x] Windows and portable build/test workflow configured.
   - [x] Scheduled task executable hints and current-session path correlation.
-  - [ ] Windows build results and runtime verification.
-  - [ ] Registry/folder enabled-state evidence, publisher/signature, verified process identity and protection classification.
+  - [x] First Windows and portable CI build/test baseline passed.
+  - [x] Optional file metadata and offline signature trust hints.
+  - [ ] Windows desktop validation of new features.
+  - [ ] Registry/folder enabled-state evidence, verified signer identity, verified process identity and protection classification.
 - [ ] 0.2: reversible adoption, recovery journal, profile persistence and sign-in selection.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
