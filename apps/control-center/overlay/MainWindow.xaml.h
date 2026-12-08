@@ -1,7 +1,7 @@
 #pragma once
 #include "MainWindow.g.h"
 #include "initzero/inventory.hpp"
-namespace winrt::winrt_initZeroControlCenter::implementation {
+namespace winrt::initZeroControlCenter::implementation {
 struct MainWindow : MainWindowT<MainWindow> {
     MainWindow();
     void OnNavigation(Microsoft::UI::Xaml::Controls::NavigationView const&, Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs const&);
@@ -14,6 +14,6 @@ private:
     void Render();
 };
 }
-namespace winrt::winrt_initZeroControlCenter::factory_implementation {
+namespace winrt::initZeroControlCenter::factory_implementation {
 struct MainWindow : MainWindowT<MainWindow, implementation::MainWindow> {};
 }
