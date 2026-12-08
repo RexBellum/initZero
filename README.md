@@ -63,3 +63,6 @@ The recovery model is an in-memory decision scaffold for a future explicitly ado
 
 ## Primary GUI direction
 WinUI 3 with C++/WinRT is the selected Control Center framework. The current CMake CLI and Win32 inventory remain functional; the generated WinUI project and Control Center source are integrated; build/runtime validation is pending. See [Control Center build instructions](apps/control-center/README.md). See [migration plan](docs/WINUI_MIGRATION.md), [design system](docs/UI_DESIGN.md) and [architecture decisions](docs/DECISIONS.md).
+
+## Recovery backup (read-only)
+`initZero.exe --backup-run VALUE ABSOLUTE.izr` explicitly captures one current-user Run value in the 64-bit registry view, encrypts it, saves without overwrite, and verifies the saved record. `initZero.exe --inspect-backup ABSOLUTE.izr` verifies the owner SID and compares the current value without displaying command bytes. No registry writes. Legacy ownerless records cannot be inspected as actionable backups. Do not share recovery files. Native CI #98 passed; new capture code awaits testing.
