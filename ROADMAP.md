@@ -23,7 +23,11 @@
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
   - [x] Experimental native inventory window and background refresh.
-  - [ ] GUI runtime validation, DPI handling, profile editing, preview, warning details and tray.
+  - [x] Owner approved WinUI 3 / C++/WinRT; architecture, design tokens and migration plan documented.
+  - [ ] Reusable Windows adapter library and application facade.
+  - [ ] Template-based WinUI project, pinned dependencies and independent CI.
+  - [ ] Navigation shell, theme resources, inventory page, profile editor, transition preview and recovery view.
+  - [ ] DPI/accessibility, desktop runtime validation, performance measurements and tray.
 - [ ] 0.5: capture, telemetry and conditional launch.
 - [ ] 0.6+: optional environment modules.
 - [ ] 1.0: stable release after safety validation.
