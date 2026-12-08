@@ -33,4 +33,14 @@ bool read_bindings(std::wistream& input,const ProfileStore& store,Bindings& resu
     if(input.bad()||!input.eof()) return fail("Binding read failed");
     result=std::move(temp);error.clear();return true;
 }
+bool write_bindings(std::wostream& output,const ProfileStore& store,const Bindings& bindings,std::string& error){
+    std::wostringstream data;data<<L"initZero-bindings 1\n";
+    for(auto const& [id,path]:bindings){
+        if(path.find_first_of(L"\"|\r\n\t")!=std::wstring::npos){error="Invalid path";return false;}
+        data<<std::wstring(id.begin(),id.end())<<L' '<<std::quoted(path,L'"',L'|')<<L'\n';
+    }
+    std::wistringstream input(data.str());Bindings checked;
+    if(!read_bindings(input,store,checked,error)||checked!=bindings){error="Invalid binding configuration";return false;}
+    output<<data.str();if(!output){error="Binding write failed";return false;}return true;
+}
 }
