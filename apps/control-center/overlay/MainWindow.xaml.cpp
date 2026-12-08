@@ -6,17 +6,19 @@
 #include "initzero/application.hpp"
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <cwctype>
-namespace winrt::winrt_initZeroControlCenter::implementation {
+namespace winrt::initZeroControlCenter::implementation {
 using namespace Microsoft::UI::Xaml;
 using namespace Microsoft::UI::Xaml::Controls;
 MainWindow::MainWindow() {
     InitializeComponent();
     Nav().SelectedItem(OverviewItem());
+    Refresh();
 }
 void MainWindow::OnNavigation(NavigationView const&, NavigationViewSelectionChangedEventArgs const& args) {
+    if(!PageTitle() || !OverviewPanel() || !StartupPanel() || !Placeholder()) return;
     auto item=args.SelectedItem().try_as<NavigationViewItem>();
     if(!item && !args.IsSettingsSelected()) return;
-    auto name=args.IsSettingsSelected()?hstring(L"Settings"):unbox_value_or<hstring>(item.Tag(),L"Overview");
+    auto name=args.IsSettingsSelected()?hstring(L"Settings"):unbox_value_or<hstring>(item.Tag(),hstring(L"Overview"));
     PageTitle().Text(name);
     OverviewPanel().Visibility(name==L"Overview"?Visibility::Visible:Visibility::Collapsed);
     StartupPanel().Visibility(name==L"Startup"?Visibility::Visible:Visibility::Collapsed);
@@ -37,17 +39,19 @@ winrt::fire_and_forget MainWindow::Refresh() {
     co_await winrt::resume_background();
     try { result=initzero::discover_session(); } catch(...) { ok=false; }
     try {
-        co_await winrt::resume_foreground(dispatcher);
-        if(auto self=weak.get()) {
-            self->scanning_=false;
-            self->RefreshButton().IsEnabled(true);
-            if(ok) { self->inventory_=std::move(result); self->Render(); }
-            else self->Status().Text(L"Scan failed. Previous results may be stale.");
-        }
+        dispatcher.TryEnqueue([weak,result=std::move(result),ok]() mutable {
+            if(auto self=weak.get()) {
+                self->scanning_=false;
+                self->RefreshButton().IsEnabled(true);
+                if(ok) { self->inventory_=std::move(result); self->Render(); }
+                else self->Status().Text(L"Scan failed. Previous results may be stale.");
+            }
+        });
     } catch(...) { /* Dispatcher may be shutting down. */ }
 }
 void MainWindow::Render() {
     auto fold=[](std::wstring s){for(auto& c:s)c=static_cast<wchar_t>(std::towlower(c));return s;};
+    if(!SearchBox() || !InventoryList() || !Summary() || !Status()) return;
     auto query=fold(std::wstring(SearchBox().Text()));
     auto rows=single_threaded_observable_vector<Windows::Foundation::IInspectable>();
     size_t matches=0;
