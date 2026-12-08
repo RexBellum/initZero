@@ -4,6 +4,8 @@
 #include <string_view>
 #include <fstream>
 #include "initzero/profiles.hpp"
+#include "initzero/profile_edit.hpp"
+#include "initzero/windows_profile_storage.hpp"
 #include "initzero/bindings.hpp"
 #include "initzero/windows_processes.hpp"
 #include <windows.h>
@@ -14,6 +16,27 @@ std::string ascii_id(const wchar_t* input) {
     std::string result;
     for(;*input;++input) { if(*input>127 || *input<0) return {}; result.push_back(static_cast<char>(*input)); }
     return result;
+}
+int profile_command(int argc,wchar_t** argv) {
+    if(argc<3) { std::cerr<<"Usage: initZero.exe --profile-init FILE | --profile-edit FILE OP ID [ARGS] | --profile-list FILE\n"; return 2; }
+    auto mode=std::wstring_view(argv[1]);
+    std::filesystem::path path(argv[2]);
+    initzero::ProfileStore store; std::string error;
+    if(mode==L"--profile-init") {
+        if(argc!=3) return 2;
+        if(!initzero::save_profile_file(path,store,true,error)){std::cerr<<error<<'\n';return 2;}
+    } else {
+        {std::ifstream file(path);if(!initzero::read_profiles(file,store,error)){std::cerr<<error<<'\n';return 2;}}
+        if(mode==L"--profile-list") {
+            if(argc!=3) return 2;
+            if(!initzero::write_profiles(std::cout,store,error)){std::cerr<<error<<'\n';return 2;}
+            return 0;
+        }
+        std::vector<std::string> args;
+        for(int i=3;i<argc;++i) args.push_back(ascii_id(argv[i]));
+        if(!initzero::edit_profile_store(store,args,error)||!initzero::save_profile_file(path,store,false,error)){std::cerr<<error<<'\n';return 2;}
+    }
+    std::cout<<"Profile configuration saved. No Windows startup or process changes.\n";return 0;
 }
 int live_preview(int argc,wchar_t** argv) {
     if(argc!=6) { std::cerr<<"Usage: initZero.exe --live-preview PROFILES BINDINGS CURRENT TARGET\n"; return 2; }
@@ -75,6 +98,7 @@ int preview(int argc,wchar_t** argv) {
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc>1 && (std::wstring_view(argv[1])==L"--profile-init" || std::wstring_view(argv[1])==L"--profile-edit" || std::wstring_view(argv[1])==L"--profile-list")) return profile_command(argc,argv);
     if(argc>1 && std::wstring_view(argv[1])==L"--live-preview") return live_preview(argc,argv);
     if(argc>1 && std::wstring_view(argv[1])==L"--preview") return preview(argc,argv);
     bool metadata=false;
