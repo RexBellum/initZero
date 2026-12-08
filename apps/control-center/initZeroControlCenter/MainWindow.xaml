@@ -45,9 +45,9 @@
             </NavigationView.PaneHeader>
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="OverviewItem" Content="Overview" Tag="Overview" Icon="Home"/>
-                <NavigationViewItem Content="Startup" Tag="Startup" Icon="Play"/>
+                <NavigationViewItem x:Name="StartupItem" Content="Startup" Tag="Startup" Icon="Play"/>
                 <NavigationViewItem Content="Applications" Tag="Applications" Icon="AllApps"/>
-                <NavigationViewItem Content="Profiles" Tag="Profiles" Icon="Contact"/>
+                <NavigationViewItem x:Name="ProfilesItem" Content="Profiles" Tag="Profiles" Icon="Contact"/>
                 <NavigationViewItem Content="Transitions" Tag="Transitions" Icon="SwitchApps"/>
                 <NavigationViewItem Content="Resources" Tag="Resources" Icon="View"/>
                 <NavigationViewItem Content="Recovery" Tag="Recovery" Icon="Repair"/>
@@ -56,10 +56,10 @@
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="About" Tag="About" Icon="Help"/>
             </NavigationView.FooterMenuItems>
-            <Grid Padding="24" RowSpacing="16">
+            <Grid Padding="24" RowSpacing="16" Background="{ThemeResource InitBackground}">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <TextBlock x:Name="PageTitle" Text="Overview" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource InitText}"/>
-                <StackPanel x:Name="OverviewPanel" Grid.Row="1" Spacing="16">
+                <ScrollViewer x:Name="OverviewPanel" Grid.Row="1"><StackPanel Spacing="16">
                     <Border Background="{ThemeResource InitPanel}" BorderBrush="{ThemeResource InitBorder}" BorderThickness="1" CornerRadius="12" Padding="20">
                         <StackPanel Spacing="8">
                             <TextBlock Text="SESSION OVERVIEW" Foreground="{ThemeResource InitMuted}" FontSize="12"/>
@@ -68,20 +68,75 @@
                             <Button Content="Refresh inventory" Click="OnRefresh"/>
                         </StackPanel>
                     </Border>
+                    <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <Border Grid.Row="0" Grid.Column="0" Background="{ThemeResource InitPanel}" BorderBrush="{ThemeResource InitBorder}" BorderThickness="1" CornerRadius="12" Padding="20"><StackPanel Spacing="8"><TextBlock Text="STARTUP ENTRIES" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="TotalCount" Text="—" FontSize="32" Foreground="{ThemeResource InitAccent}"/></StackPanel></Border>
+                        <Border Grid.Row="0" Grid.Column="1" Background="{ThemeResource InitPanel}" BorderBrush="{ThemeResource InitBorder}" BorderThickness="1" CornerRadius="12" Padding="20"><StackPanel Spacing="8"><TextBlock Text="ENTRIES WITH PROCESS MATCHES" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="MatchedCount" Text="—" FontSize="32" Foreground="{ThemeResource InitAccent}"/></StackPanel></Border>
+                        <Border Grid.Row="1" Grid.Column="0" Background="{ThemeResource InitPanel}" BorderBrush="{ThemeResource InitBorder}" BorderThickness="1" CornerRadius="12" Padding="20"><StackPanel Spacing="8"><TextBlock Text="UNKNOWN STARTUP STATE" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="UnknownCount" Text="—" FontSize="32" Foreground="{ThemeResource InitAccent}"/></StackPanel></Border>
+                        <Border Grid.Row="1" Grid.Column="1" Background="{ThemeResource InitPanel}" BorderBrush="{ThemeResource InitBorder}" BorderThickness="1" CornerRadius="12" Padding="20"><StackPanel Spacing="8"><TextBlock Text="SCAN WARNINGS" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/><TextBlock x:Name="WarningCount" Text="—" FontSize="32" Foreground="{ThemeResource InitAccent}"/></StackPanel></Border>
+                    </Grid>
+                    <TextBlock Text="Quick access" FontSize="20" FontWeight="SemiBold"/>
+                    <StackPanel Orientation="Horizontal" Spacing="12"><Button Content="Startup inventory" Click="OnOpenStartup"/><Button Content="Manage profiles" Click="OnOpenProfiles"/></StackPanel>
                     <TextBlock Text="Initialize with purpose." Foreground="{ThemeResource InitMuted}"/>
-                </StackPanel>
+                </StackPanel></ScrollViewer>
                 <Grid x:Name="StartupPanel" Grid.Row="1" Visibility="Collapsed" RowSpacing="12">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <Button x:Name="RefreshButton" Content="Refresh" Click="OnRefresh"/>
-                        <TextBox x:Name="SearchBox" Width="240" PlaceholderText="Filter inventory" TextChanged="OnFilter" AutomationProperties.Name="Filter startup inventory"/>
-                    </StackPanel>
-                    <ListView x:Name="InventoryList" Grid.Row="1" SelectionMode="None" Background="{ThemeResource InitPanel}" AutomationProperties.Name="Startup entries">
-                        <ListView.ItemTemplate>
-                            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="8" Foreground="{ThemeResource InitText}"/></DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
+                        <TextBox x:Name="SearchBox" Grid.Column="1" PlaceholderText="Search name, source or path" TextChanged="OnFilter" AutomationProperties.Name="Filter startup inventory"/>
+                        <ComboBox x:Name="StateFilter" Grid.Column="2" SelectedIndex="0" SelectionChanged="OnInventoryOption" AutomationProperties.Name="Startup state filter">
+                            <ComboBoxItem Content="All states"/><ComboBoxItem Content="Enabled evidence"/><ComboBoxItem Content="Disabled evidence"/><ComboBoxItem Content="Unknown"/>
+                        </ComboBox>
+                        <ComboBox x:Name="SortFilter" Grid.Column="3" SelectedIndex="0" SelectionChanged="OnInventoryOption" AutomationProperties.Name="Sort inventory">
+                            <ComboBoxItem Content="Name"/><ComboBoxItem Content="Source"/><ComboBoxItem Content="Process matches"/>
+                        </ComboBox>
+                    </Grid>
+                    <Grid Grid.Row="1" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                        <ListView x:Name="InventoryList" SelectionMode="Single" SelectionChanged="OnInventorySelection" Background="{ThemeResource InitPanel}" AutomationProperties.Name="Startup entries">
+                            <ListView.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="8" Foreground="{ThemeResource InitText}"/></DataTemplate></ListView.ItemTemplate>
+                        </ListView>
+                        <Border Grid.Column="1" Background="{ThemeResource InitPanel}" BorderBrush="{ThemeResource InitBorder}" BorderThickness="1" CornerRadius="12" Padding="16">
+                            <ScrollViewer><StackPanel Spacing="12">
+                                <TextBlock Text="ENTRY DETAILS" FontSize="12" Foreground="{ThemeResource InitMuted}"/>
+                                <TextBlock x:Name="EntryTitle" Text="Select a startup entry" FontSize="20" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="EntryDetails" Text="Inspect startup source and process evidence." TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                <TextBlock Text="Review required before management. Path matches are not verified identity." Foreground="{ThemeResource InitMuted}" TextWrapping="Wrap"/>
+                            </StackPanel></ScrollViewer>
+                        </Border>
+                    </Grid>
+                    <Expander Grid.Row="2" Header="Scan warnings" HorizontalAlignment="Stretch"><TextBlock x:Name="WarningDetails" Text="No scan yet" TextWrapping="Wrap" IsTextSelectionEnabled="True"/></Expander>
                 </Grid>
+                <ScrollViewer x:Name="ProfilesPanel" Grid.Row="1" Visibility="Collapsed">
+                    <StackPanel Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
+                        <TextBlock Text="Configure purpose-built sessions. Editing profiles does not change Windows startup settings." TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
+                        <Border Background="{ThemeResource InitPanel}" CornerRadius="12" Padding="20">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Profile configuration" FontSize="20"/>
+                                <TextBox x:Name="ProfilePath" Header="Configuration file (absolute path)" PlaceholderText="C:\Users\...\myprofiles.izp"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Open" Click="OnOpenProfileFile"/><Button Content="Create new" Click="OnCreateProfileFile"/></StackPanel>
+                                <TextBlock x:Name="ProfileMessage" Text="Open or create a personal profile file." TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{ThemeResource InitPanel}" CornerRadius="12" Padding="20">
+                            <ContentControl x:Name="ProfileEditor" IsEnabled="False" HorizontalContentAlignment="Stretch"><StackPanel Spacing="12">
+                                <TextBlock Text="Manage profiles and applications" FontSize="20"/>
+                                <TextBox x:Name="ProfileName" Header="Profile ID" PlaceholderText="gaming"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Add profile" Click="OnAddProfile"/><Button Content="Delete profile" Click="OnDeleteProfile"/></StackPanel>
+                                <TextBox x:Name="ApplicationName" Header="Application ID" PlaceholderText="steam"/>
+                                <Button Content="Register application" Click="OnAddApplication"/>
+                                <CheckBox x:Name="ClosePolicy" Content="Close on leaving profile"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Assign" Click="OnAssignApplication"/><Button Content="Unassign" Click="OnUnassignApplication"/></StackPanel>
+                                <ComboBox x:Name="GlobalPolicy" Header="Global policy" SelectedIndex="0"><ComboBoxItem Content="Normal"/><ComboBoxItem Content="Persistent"/><ComboBoxItem Content="Protected"/></ComboBox>
+                                <Button Content="Apply policy" Click="OnApplyPolicy"/>
+                                <TextBlock Text="Protected policy removes existing profile assignments." TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
+                                <TextBlock x:Name="ProfileContents" FontFamily="Consolas" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </StackPanel></ContentControl>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
                 <TextBlock x:Name="Placeholder" Grid.Row="1" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
                 <TextBlock x:Name="Status" Grid.Row="2" Text="Read-only · No system changes" TextWrapping="Wrap" Foreground="{ThemeResource InitMuted}"/>
             </Grid>
