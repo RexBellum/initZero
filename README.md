@@ -55,3 +55,8 @@ Use a personal file, not the repository example. Commands:
 ```
 
 Other edits: delete-profile PROFILE, unassign PROFILE APP, policy APP normal|persistent|protected. Protected policy removes existing profile assignments. Assign without close sets launch-only membership. Save validates and re-parses serialized data, writes and flushes a unique sibling temporary file, then publishes by same-directory rename. Init will not overwrite an existing file. Use a local fixed drive and only one editor at a time; concurrent edits are not locked, parent junctions are not fully checked, and crash durability is not guaranteed on every filesystem. Binding editing is still manual. No Windows startup or process changes.
+
+## Graphical inventory (experimental)
+Launch ` .\\build\\Debug\\initZeroGUI.exe` (without the leading space) for the native Win32 inventory window. Refresh scans in a worker thread. Columns show source, startup evidence, process path matches and executable hints. No profile editing or startup modification is exposed yet. Close is deferred while a scan runs; standard Windows controls may retain their default styling. See docs/UI_DESIGN.md.
+
+The recovery model is an in-memory decision scaffold for a future explicitly adopted current-user Run value. It does not capture, save, delete or restore actual registry values.
