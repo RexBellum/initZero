@@ -1,8 +1,15 @@
 # Roadmap
-- [ ] 0.1: read-only discovery across registry, startup folders and scheduled tasks; tests and Windows validation.
-- [ ] 0.2: reversible startup adoption, recovery journal, profile persistence and sign-in selection.
-- [ ] 0.3: process identity, dynamic transition preview and graceful execution.
-- [ ] 0.4: native UI, tray, CLI, overrides and recovery UX.
-- [ ] 0.5: session capture, resource telemetry and conditional launch.
-- [ ] 0.6+: optional environment modules and compatibility testing.
-- [ ] 1.0: stable release after safety and recovery validation.
+- [ ] 0.1: read-only discovery and Windows validation.
+  - [x] Registry Run and RunOnce candidates.
+  - [x] User/common Startup folder candidates and shortcut target hints.
+  - [x] Visible scheduled logon/boot tasks with configured trigger state.
+  - [x] Conservative executable candidate and possible duplicate flags.
+  - [x] Portable planner and inventory test source.
+  - [ ] Windows build and runtime verification.
+  - [ ] Registry/folder enabled-state evidence, task executable actions, publisher/signature and process correlation.
+- [ ] 0.2: reversible adoption, recovery journal, profile persistence and sign-in selection.
+- [ ] 0.3: dynamic transition preview and graceful execution.
+- [ ] 0.4: native UI, tray, CLI and recovery UX.
+- [ ] 0.5: capture, telemetry and conditional launch.
+- [ ] 0.6+: optional environment modules.
+- [ ] 1.0: stable release after safety validation.

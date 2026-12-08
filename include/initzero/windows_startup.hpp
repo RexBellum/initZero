@@ -1,8 +1,6 @@
 #pragma once
-#include <string>
-#include <vector>
+#include "initzero/inventory.hpp"
 namespace initzero {
-struct StartupEntry { std::wstring source, name; };
-struct StartupInventory { std::vector<StartupEntry> entries; std::vector<std::wstring> warnings; };
-StartupInventory scan_run_keys();
+StartupInventory scan_startup();
+void scan_tasks(StartupInventory& inventory);
 }

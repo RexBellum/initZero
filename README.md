@@ -2,10 +2,10 @@
 
 **Initialize with purpose.** | Bellum Labs
 
-A lightweight, native Windows session orchestration utility designed to put users in control of their computing environment. Define purpose-built profiles, manage startup applications, dynamically transition between workspaces, and reclaim system resources by running only what you need, when you need it.
+A native Windows session orchestration utility. Define purpose-built profiles, manage startup applications and dynamically transition between workspaces.
 
 ## Status
-Initial read-only prototype. No startup settings are changed and no processes are terminated.
+Read-only prototype. Registry Run/RunOnce, user/common Startup folders and visible scheduled boot/logon tasks are inventoried. Registry and folder enabled state remains unknown. Task state reflects configured triggers, not whether a task will actually run for this user. Executable candidates are conservative hints, not verified identities. Duplicate flags mean matching path strings only. No settings are changed or processes launched/terminated.
 
 ## Build
 Windows 10/11 x64, Visual Studio 2022 (Desktop development with C++), CMake 3.25+.
@@ -17,4 +17,4 @@ ctest --test-dir build -C Debug --output-on-failure
 .\build\Debug\initZero.exe
 ```
 
-The CLI enumerates Registry Run entries; these are candidates, not necessarily enabled startup applications. Other startup sources, UI and execution are future work. License not yet selected.
+Scan as a normal user. Access errors are reported and may mean incomplete inventory; exit code 1 indicates warnings. Output can contain local paths, so review before sharing. License not yet selected.
