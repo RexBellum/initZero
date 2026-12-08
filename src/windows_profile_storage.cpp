@@ -3,13 +3,8 @@
 #include <objbase.h>
 #include <sstream>
 namespace initzero {
-bool save_profile_file(const std::filesystem::path& path,const ProfileStore& store,bool create_only,std::string& error) {
-    std::ostringstream stream;
-    if(!write_profiles(stream,store,error)) return false;
-    const auto bytes=stream.str();
-    // Ensure our own reader accepts the exact serialized data.
-    ProfileStore verified; std::istringstream check(bytes);
-    if(!read_profiles(check,verified,error)) return false;
+namespace {
+bool save_bytes(const std::filesystem::path& path,const std::string& bytes,bool create_only,std::string& error) {
     auto fail=[&](const char* msg,DWORD code){error=std::string(msg)+" ("+std::to_string(code)+")";return false;};
     std::error_code ec;
     auto target=std::filesystem::absolute(path,ec);
@@ -31,5 +26,21 @@ bool save_profile_file(const std::filesystem::path& path,const ProfileStore& sto
     DWORD flags=MOVEFILE_WRITE_THROUGH|(create_only?0:MOVEFILE_REPLACE_EXISTING);
     if(!MoveFileExW(temp.c_str(),target.c_str(),flags)){code=GetLastError();DeleteFileW(temp.c_str());return fail("Cannot publish configuration",code);}
     error.clear();return true;
+}
+}
+bool save_profile_file(const std::filesystem::path& path,const ProfileStore& store,bool create_only,std::string& error){
+    std::ostringstream stream;if(!write_profiles(stream,store,error))return false;
+    auto bytes=stream.str();ProfileStore verified;std::istringstream check(bytes);
+    if(!read_profiles(check,verified,error))return false;
+    return save_bytes(path,bytes,create_only,error);
+}
+bool save_binding_file(const std::filesystem::path& path,const ProfileStore& store,const Bindings& bindings,bool create_only,std::string& error){
+    std::wostringstream stream;if(!write_bindings(stream,store,bindings,error))return false;
+    auto wide=stream.str();
+    int size=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,wide.data(),static_cast<int>(wide.size()),nullptr,0,nullptr,nullptr);
+    if(size<=0){error="Invalid Unicode binding data";return false;}
+    std::string bytes(size,'\0');
+    if(WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,wide.data(),static_cast<int>(wide.size()),bytes.data(),size,nullptr,nullptr)!=size){error="Encoding failed";return false;}
+    return save_bytes(path,bytes,create_only,error);
 }
 }
