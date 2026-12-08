@@ -12,7 +12,7 @@
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(InitZeroBuild)$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>initzero_windows.lib;initzero_core.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;taskschd.lib;uuid.lib;version.lib;wintrust.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>initzero_windows.lib;initzero_core.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;taskschd.lib;uuid.lib;version.lib;wintrust.lib;crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Target Name="CheckInitZeroLibraries" BeforeTargets="Link">
