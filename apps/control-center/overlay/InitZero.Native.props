@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <InitZeroRoot Condition="'$(InitZeroRoot)'==''">$(MSBuildThisFileDirectory)..\..\..\</InitZeroRoot>
+    <InitZeroBuild Condition="'$(InitZeroBuild)'==''">$(InitZeroRoot)build\</InitZeroBuild>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(InitZeroRoot)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(InitZeroBuild)$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>initzero_windows.lib;initzero_core.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;taskschd.lib;uuid.lib;version.lib;wintrust.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <Target Name="CheckInitZeroLibraries" BeforeTargets="Link">
+    <Error Condition="'$(Platform)'!='x64'" Text="The initial initZero Control Center supports x64 only."/>
+    <Error Condition="!Exists('$(InitZeroBuild)$(Configuration)\initzero_windows.lib') Or !Exists('$(InitZeroBuild)$(Configuration)\initzero_core.lib')" Text="Build the matching native CMake configuration before building Control Center."/>
+  </Target>
+</Project>
