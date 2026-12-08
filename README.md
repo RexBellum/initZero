@@ -24,3 +24,12 @@ Task executable actions are inspected without execution. Current-session process
 
 ## Optional metadata
 Run `initZero.exe --metadata` for file version company/product claims and cached/offline Authenticode checks of resolved executable hints. No online revocation checking; catalog-only signatures may be missed. Fixed-drive paths only, direct reparse points skipped; parent junctions are not fully handled. Metadata is not verified publisher identity or management permission. CI run #1 passed Windows and portable tests.
+
+## Profile preview (experimental)
+The versioned `examples/profiles.izp` file stores logical application IDs and profile memberships, not executable paths or commands. Edit a copy in a text editor. Preview using explicitly supplied simulated running IDs:
+
+```powershell
+.\build\Debug\initZero.exe --preview examples/profiles.izp work gaming editor fancontrol security
+```
+
+The planner reports CLOSE, RETAIN and LAUNCH without acting. Protected IDs cannot be assigned to launch profiles; persistent IDs remain desired across profiles. This is a portable stream serializer, not yet an atomic on-disk profile editor or a verified application catalog.
