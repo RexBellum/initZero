@@ -1,0 +1,2 @@
+# Native graphical shell
+First implementation: a separate Win32 GUI executable with a dark graphite inventory, mint wordmark, refresh button and read-only columns. The CLI remains available. Scans run on a worker thread; the GUI does not elevate or change Windows settings. Current styling is preliminary; standard Windows headers/buttons may retain OS styling. Next: DPI-aware layout, profile editor, transition preview, detailed warnings, filtering and tray integration. Final GUI framework remains open.
