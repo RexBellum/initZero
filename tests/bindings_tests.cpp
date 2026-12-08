@@ -9,5 +9,10 @@ int main(){
         std::wistringstream bad(text);
         if(read_bindings(bad,s,b,e)||b.size()!=1||!b.contains("editor")) return 2;
     }
+    std::wostringstream out;if(!write_bindings(out,s,b,e))return 3;
+    Bindings round;std::wistringstream again(out.str());
+    if(!read_bindings(again,s,round,e)||round!=b)return 4;
+    b["steam"]=L"relative.exe";std::wostringstream invalid;
+    if(write_bindings(invalid,s,b,e)||!invalid.str().empty())return 5;
     return 0;
 }
