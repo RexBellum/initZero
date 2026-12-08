@@ -19,7 +19,8 @@
   - [x] Validated CLI profile edits and same-directory configuration replacement.
   - [ ] Windows storage integration tests, concurrent edit protection, binding edits, verified executable identity and active session tracking.
   - [x] In-memory registry snapshot and conflict-aware recovery decision model.
-  - [ ] Durable recovery journal, registry capture, verified restoration and reversible adoption.
+  - [x] Bounded recovery record codec and DPAPI current-user encrypted file storage (source and tests).
+  - [ ] Durable transaction journal with scope/owner identity, registry capture, verified restoration and reversible adoption.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
   - [x] Experimental native inventory window and background refresh.
@@ -30,7 +31,8 @@
   - [ ] Independent WinUI CI and updated UI runtime validation.
   - [x] Navigation shell, theme resources and live inventory source integrated; runtime validation pending.
   - [x] Expanded overview, startup filtering/sorting/details, graphical profile editor source.
-  - [ ] Application icons, graphical binding editor, transition preview and recovery view.
+  - [x] Graphical binding editor and live transition preview source.
+  - [ ] Application icons, executable picker, recovery view and runtime validation.
   - [ ] DPI/accessibility, desktop runtime validation, performance measurements and tray.
 - [ ] 0.5: capture, telemetry and conditional launch.
 - [ ] 0.6+: optional environment modules.
