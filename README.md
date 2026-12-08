@@ -33,3 +33,12 @@ The versioned `examples/profiles.izp` file stores logical application IDs and pr
 ```
 
 The planner reports CLOSE, RETAIN and LAUNCH without acting. Protected IDs cannot be assigned to launch profiles; persistent IDs remain desired across profiles. This is a portable stream serializer, not yet an atomic on-disk profile editor or a verified application catalog.
+
+## Live transition preview
+Copy `examples/bindings.izb` and replace placeholder paths with your actual executable paths. The separate UTF-8 binding file (no BOM) maps logical IDs to quoted absolute executable paths, not commands. Backslashes are literal. Then run:
+
+```powershell
+.\build\Debug\initZero.exe --live-preview examples/profiles.izp examples/bindings.izb work gaming
+```
+
+Only current-session path matches are observed; missing paths and unbound IDs are unknown, and an unmatched path is not proof of a stopped process. Close and launch candidates are informational only. No process or startup changes are made. Active profile is supplied by the user, not tracked automatically.
