@@ -18,9 +18,12 @@
   - [x] Explicit path bindings and live read-only transition preview.
   - [x] Validated CLI profile edits and same-directory configuration replacement.
   - [ ] Windows storage integration tests, concurrent edit protection, binding edits, verified executable identity and active session tracking.
-  - [ ] Recovery journal and reversible adoption.
+  - [x] In-memory registry snapshot and conflict-aware recovery decision model.
+  - [ ] Durable recovery journal, registry capture, verified restoration and reversible adoption.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
+  - [x] Experimental native inventory window and background refresh.
+  - [ ] GUI runtime validation, DPI handling, profile editing, preview, warning details and tray.
 - [ ] 0.5: capture, telemetry and conditional launch.
 - [ ] 0.6+: optional environment modules.
 - [ ] 1.0: stable release after safety validation.
