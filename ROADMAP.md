@@ -20,7 +20,8 @@
   - [ ] Windows storage integration tests, concurrent edit protection, binding edits, verified executable identity and active session tracking.
   - [x] In-memory registry snapshot and conflict-aware recovery decision model.
   - [x] Bounded recovery record codec and DPAPI current-user encrypted file storage (source and tests).
-  - [ ] Durable transaction journal with scope/owner identity, registry capture, verified restoration and reversible adoption.
+  - [x] Read-only HKCU Run capture, explicit view and owner SID in v2 recovery format; backup/inspect CLI source.
+  - [ ] Durable transaction journal, verified restoration and reversible adoption.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
   - [x] Experimental native inventory window and background refresh.
