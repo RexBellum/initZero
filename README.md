@@ -42,3 +42,16 @@ Copy `examples/bindings.izb` and replace placeholder paths with your actual exec
 ```
 
 Only current-session path matches are observed; missing paths and unbound IDs are unknown, and an unmatched path is not proof of a stopped process. Close and launch candidates are informational only. No process or startup changes are made. Active profile is supplied by the user, not tracked automatically.
+
+## Profile editing
+Use a personal file, not the repository example. Commands:
+
+```powershell
+.\build\Debug\initZero.exe --profile-init myprofiles.izp
+.\build\Debug\initZero.exe --profile-edit myprofiles.izp add-app steam
+.\build\Debug\initZero.exe --profile-edit myprofiles.izp add-profile gaming
+.\build\Debug\initZero.exe --profile-edit myprofiles.izp assign gaming steam close
+.\build\Debug\initZero.exe --profile-list myprofiles.izp
+```
+
+Other edits: delete-profile PROFILE, unassign PROFILE APP, policy APP normal|persistent|protected. Protected policy removes existing profile assignments. Assign without close sets launch-only membership. Save validates and re-parses serialized data, writes and flushes a unique sibling temporary file, then publishes by same-directory rename. Init will not overwrite an existing file. Use a local fixed drive and only one editor at a time; concurrent edits are not locked, parent junctions are not fully checked, and crash durability is not guaranteed on every filesystem. Binding editing is still manual. No Windows startup or process changes.
