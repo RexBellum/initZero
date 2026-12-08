@@ -4,11 +4,49 @@
 #include <string_view>
 #include <fstream>
 #include "initzero/profiles.hpp"
+#include "initzero/bindings.hpp"
+#include "initzero/windows_processes.hpp"
+#include <windows.h>
+#include <locale>
+#include <codecvt>
 namespace {
 std::string ascii_id(const wchar_t* input) {
     std::string result;
     for(;*input;++input) { if(*input>127 || *input<0) return {}; result.push_back(static_cast<char>(*input)); }
     return result;
+}
+int live_preview(int argc,wchar_t** argv) {
+    if(argc!=6) { std::cerr<<"Usage: initZero.exe --live-preview PROFILES BINDINGS CURRENT TARGET\n"; return 2; }
+    std::ifstream file{std::filesystem::path(argv[2])};
+    initzero::ProfileStore store; std::string error;
+    if(!initzero::read_profiles(file,store,error)) { std::cerr<<error<<'\n'; return 2; }
+    std::wifstream bindings_file;
+    bindings_file.imbue(std::locale(std::locale::classic(),new std::codecvt_utf8_utf16<wchar_t>));
+    bindings_file.open(std::filesystem::path(argv[3]));
+    initzero::Bindings bindings;
+    if(!initzero::read_bindings(bindings_file,store,bindings,error)) { std::cerr<<error<<'\n'; return 2; }
+    auto current=ascii_id(argv[4]),target=ascii_id(argv[5]);
+    if(!store.profiles.contains(current)||!store.profiles.contains(target)) { std::cerr<<"Unknown profile\n"; return 2; }
+    initzero::StartupInventory inventory;
+    std::vector<std::string> ids;
+    for(const auto& [id,path]:bindings) { ids.push_back(id); inventory.entries.push_back({L"Binding",L"",path}); }
+    initzero::correlate_current_session(inventory);
+    initzero::AppIds running;
+    for(size_t i=0;i<ids.size();++i) if(!inventory.entries[i].matching_pids.empty()) running.insert(ids[i]);
+    auto p=initzero::plan(store.profiles.at(current),store.profiles.at(target),running,store.persistent,store.protected_apps);
+    std::cout<<"init(0) | LIVE DRY RUN | "<<current<<" -> "<<target<<"\n";
+    for(const auto& id:p.close) std::cout<<"CLOSE CANDIDATE "<<id<<'\n';
+    for(const auto& id:p.retain) std::cout<<"RETAIN "<<id<<'\n';
+    for(const auto& id:p.launch) {
+        if(!bindings.contains(id)) { std::cout<<"UNKNOWN (unbound) "<<id<<'\n'; continue; }
+        const auto& path=bindings.at(id);
+        DWORD attrs=GetFileAttributesW(path.c_str());
+        if(attrs==INVALID_FILE_ATTRIBUTES || (attrs&FILE_ATTRIBUTE_DIRECTORY)) { std::cout<<"UNKNOWN (path unavailable) "<<id<<'\n'; continue; }
+        std::cout<<"NOT OBSERVED (possible launch) "<<id<<'\n';
+    }
+    for(const auto& warning:inventory.warnings) std::wcerr<<warning<<L'\n';
+    std::cout<<"Path matches only; absence is not proof of stopped state. No actions executed.\n";
+    return inventory.warnings.empty()?0:1;
 }
 int preview(int argc,wchar_t** argv) {
     if(argc<5) { std::cerr<<"Usage: initZero.exe --preview FILE CURRENT TARGET [RUNNING_ID ...]\n"; return 2; }
@@ -37,6 +75,7 @@ int preview(int argc,wchar_t** argv) {
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc>1 && std::wstring_view(argv[1])==L"--live-preview") return live_preview(argc,argv);
     if(argc>1 && std::wstring_view(argv[1])==L"--preview") return preview(argc,argv);
     bool metadata=false;
     for(int i=1;i<argc;++i) {
