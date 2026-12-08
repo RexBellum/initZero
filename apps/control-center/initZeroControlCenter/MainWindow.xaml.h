@@ -2,6 +2,7 @@
 #include "MainWindow.g.h"
 #include "initzero/inventory.hpp"
 #include "initzero/profiles.hpp"
+#include "initzero/bindings.hpp"
 #include <filesystem>
 namespace winrt::initZeroControlCenter::implementation {
 struct MainWindow : MainWindowT<MainWindow> {
@@ -22,7 +23,24 @@ struct MainWindow : MainWindowT<MainWindow> {
     void OnApplyPolicy(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
     void OnInventoryOption(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const&);
     void OnInventorySelection(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const&);
+    void OnCatalogAdd(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+    void OnUseDiscovery(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+    void OnSaveBinding(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+    void OnRemoveBinding(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+    void OnPreview(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+    void OnProfileSelected(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const&);
+    void OnAssignmentSelected(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const&);
+    void OnCatalogSelected(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const&);
 private:
+    initzero::Bindings bindings_;
+    std::filesystem::path binding_path_;
+    bool bindings_valid_=false, preview_busy_=false;
+    bool LoadBindings(std::string& error);
+    void RenderCatalog();
+    void RenderSelectors();
+    void ChangeBinding(bool remove);
+    winrt::fire_and_forget Preview();
+
     std::vector<size_t> visible_;
     bool has_scan_=false;
     initzero::ProfileStore profile_store_;
