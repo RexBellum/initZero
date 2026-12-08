@@ -12,6 +12,19 @@ using Key=std::unique_ptr<std::remove_pointer_t<HKEY>,KeyCloser>;
 void warn(StartupInventory& out,const std::wstring& label,LONG code) {
     out.warnings.push_back(label+L": error "+std::to_wstring(code));
 }
+// StartupApproved is undocumented: report observed markers as hints, never authority.
+void read_approval(HKEY hive,const wchar_t* bucket,StartupEntry& entry) {
+    std::wstring path=L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\";
+    path+=bucket;
+    HKEY raw{};
+    if(RegOpenKeyExW(hive,path.c_str(),0,KEY_QUERY_VALUE|KEY_WOW64_64KEY,&raw)!=ERROR_SUCCESS) return;
+    Key key(raw);
+    BYTE data[12]{}; DWORD size=sizeof(data),type=0;
+    if(RegQueryValueExW(key.get(),entry.name.c_str(),nullptr,&type,data,&size)!=ERROR_SUCCESS || type!=REG_BINARY || size!=sizeof(data)) return;
+    if(data[1] || data[2] || data[3]) return;
+    if(data[0]==2) { entry.state=EntryState::enabled; entry.state_evidence=L"StartupApproved marker 02 (heuristic)"; }
+    else if(data[0]==3) { entry.state=EntryState::disabled; entry.state_evidence=L"StartupApproved marker 03 (heuristic)"; }
+}
 std::wstring expand(const std::wstring& input) {
     DWORD size=ExpandEnvironmentStringsW(input.c_str(),nullptr,0);
     if(!size || size>32768) return {};
@@ -45,6 +58,7 @@ void scan_key(HKEY hive, REGSAM view, const wchar_t* key_name, const wchar_t* la
                     entry.executable=executable_candidate(type==REG_EXPAND_SZ?expand(command):command);
             } else warn(out,label,rc);
         }
+        if(kind==EntryKind::run) read_approval(hive,view==KEY_WOW64_32KEY?L"Run32":L"Run",entry);
         out.entries.push_back(std::move(entry));
     }
 }
@@ -76,6 +90,7 @@ void scan_folder(REFKNOWNFOLDERID id,const wchar_t* label,StartupInventory& out,
         StartupEntry entry{label,path.filename().wstring(),{},EntryKind::startup_file};
         if(_wcsicmp(path.extension().c_str(),L".exe")==0) entry.executable=path.wstring();
         else if(com_ready && _wcsicmp(path.extension().c_str(),L".lnk")==0) entry.executable=shortcut_target(path);
+        read_approval(IsEqualGUID(id,FOLDERID_Startup)?HKEY_CURRENT_USER:HKEY_LOCAL_MACHINE,L"StartupFolder",entry);
         out.entries.push_back(std::move(entry));
     }
     if(ec) warn(out,label,ec.value());
