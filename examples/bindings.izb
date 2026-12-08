@@ -1,0 +1,5 @@
+initZero-bindings 1
+editor "C:\Windows\System32\notepad.exe"
+steam "C:\Program Files (x86)\Steam\steam.exe"
+discord "C:\Example\Discord.exe"
+fancontrol "C:\Example\FanControl.exe"
