@@ -26,9 +26,11 @@
   - [x] Owner approved WinUI 3 / C++/WinRT; architecture, design tokens and migration plan documented.
   - [x] Reusable Windows adapter library and application facade (native CI passed).
   - [x] Owner-generated WinUI project, template-pinned dependencies and native linking integrated.
-  - [ ] WinUI compilation, deployment and independent CI.
+  - [x] Initial WinUI launch and discovery confirmed by owner (73 entries, 3 matched entries, zero warnings in screenshot).
+  - [ ] Independent WinUI CI and updated UI runtime validation.
   - [x] Navigation shell, theme resources and live inventory source integrated; runtime validation pending.
-  - [ ] Profile editor, transition preview and recovery view.
+  - [x] Expanded overview, startup filtering/sorting/details, graphical profile editor source.
+  - [ ] Application icons, graphical binding editor, transition preview and recovery view.
   - [ ] DPI/accessibility, desktop runtime validation, performance measurements and tray.
 - [ ] 0.5: capture, telemetry and conditional launch.
 - [ ] 0.6+: optional environment modules.
