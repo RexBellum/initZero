@@ -19,5 +19,11 @@ int main(){
     std::ostringstream combined;if(!write_recovery(combined,r,error))return 8;
     std::istringstream combined_input(combined.str());if(!read_recovery(combined_input,decoded,error)||decoded.approval!=r.approval)return 9;
     r.approval={ApprovalStatus::absent,3,{}};std::ostringstream invalid_approval;if(write_recovery(invalid_approval,r,error))return 10;
+    r.approval={ApprovalStatus::absent};r.scope=RecoveryScope::production_run;r.transaction_id=L"{123}";
+    r.executable_path=L"C:\\Example.exe";r.executable_id[0]=1;r.executable_size=123;r.volume_id=0x100000001ULL;
+    std::ostringstream production;if(!write_recovery(production,r,error))return 11;
+    std::istringstream production_input(production.str());
+    if(!read_recovery(production_input,decoded,error)||decoded.scope!=r.scope||decoded.executable_path!=r.executable_path||decoded.executable_id!=r.executable_id||decoded.volume_id!=r.volume_id||decoded.executable_size!=r.executable_size)return 12;
+    r.executable_id={};std::ostringstream missing_identity;if(write_recovery(missing_identity,r,error))return 13;
     return 0;
 }
