@@ -1,6 +1,6 @@
 # initZero roadmap — 2026-12-08
 
-Current phase: 0.2. CI #217 passed production review and journal tests; owner confirmed Battle.net preliminary review. Production journal initialization added; validation pending. Production writes disabled.
+Current phase: 0.2. CI #222 passed production journal initialization; owner confirmed expected review results. Snapshot-bound consent source and tests await validation. Production writes disabled.
 
 Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milestone numbers are planning targets, not released versions.
 
@@ -22,7 +22,8 @@ Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milest
 - [x] IZR5 production record scope and preliminary source conflict policy (CI #196 passed).
 - [x] Separate production journal scope and catalog projection (CI #209 passed). 
 - [x] Read-only production candidate review and dedicated journal integration test (CI #217 passed).
-- [x] Explicit production journal initialization (source; validation pending).
+- [x] Explicit production journal initialization (CI #222 passed; owner validated).
+- [x] Single-use in-process snapshot-bound adoption consent (source; CI pending).
 - [ ] Trusted executable protection policy, canonical Windows source identity and explicit approval.
 - [ ] Production journal ACL/path hardening, interruption handling, replay/rollback safeguards and concurrent external changes.
 - [ ] Production managed catalog with multiple applications and per-entry conflict handling.
