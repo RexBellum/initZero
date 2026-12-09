@@ -66,3 +66,6 @@ WinUI 3 with C++/WinRT is the selected Control Center framework. The current CMa
 
 ## Recovery backup (read-only)
 `initZero.exe --backup-run VALUE ABSOLUTE.izr` explicitly captures one current-user Run value in the 64-bit registry view, encrypts it, saves without overwrite, and verifies the saved record. `initZero.exe --inspect-backup ABSOLUTE.izr` verifies the owner SID and compares the current value without displaying command bytes. No registry writes. Legacy ownerless records cannot be inspected as actionable backups. Do not share recovery files. Native CI #98 passed; new capture code awaits testing.
+
+## Reversible adoption sandbox
+CI and local CTest include `adoption_tests` (portable transaction simulation) and `windows_adoption_sandbox_tests` (real Registry operations in a unique isolated HKCU Software test key, not a startup key). Run `ctest --test-dir build -C Debug -R adoption --output-on-failure` after rebuilding. The sandbox uses an inert string and encrypted temporary journal, with best-effort cleanup. No ordinary startup entry can be removed or restored by the application yet.
