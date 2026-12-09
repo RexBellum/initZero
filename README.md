@@ -99,3 +99,5 @@ Portable production restoration requires explicit confirmation, reloading a veri
 Native production review now screens Windows system directory paths as protected and rejects promotion of unknown or ambiguous executable paths. This is negative screening only; third-party executables remain unclassified pending a trusted positive policy. No production startup writes are enabled.
 
 `--review-profile-run VALUE PROFILES BINDINGS APP_ID --confirm-nonessential` performs read-only owner-reviewed classification. Requires exact executable binding, profile membership, no protected/persistent policy and successful native negative screening. It does not save consent or authorize startup mutation.
+
+Production review now checks registered Win32 service executable identities through read-only SCM queries. Incomplete service enumeration/configuration evidence blocks positive classification. A successful profile review constructs a transient IZR5 snapshot after recapture and identity checks; it does not save consent or modify startup.
