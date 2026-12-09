@@ -1,4 +1,5 @@
 #include "initzero/windows_protection.hpp"
+#include "initzero/windows_service_protection.hpp"
 #include "initzero/windows_file_identity.hpp"
 #include <windows.h>
 #include <filesystem>
@@ -25,6 +26,9 @@ ProtectionReview screen_application_protection(const std::wstring& path){
     }
     FileIdentity identity;std::string error;
     if(!query_file_identity(path,identity,error))return unknown(L"Executable identity unavailable");
+    auto service=screen_service_executable(path);
+    if(service==ServiceEvidence::matched)return {ProtectionClass::protected_app,L"Registered Windows service executable"};
+    if(service==ServiceEvidence::unavailable)return unknown(L"Service executable inventory incomplete");
     // Never promote a file solely because its path is outside Windows.
     return {ProtectionClass::unknown,L"No trusted nonessential classification; explicit policy review required",true};
 }
