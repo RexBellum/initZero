@@ -4,6 +4,7 @@
 #include "initzero/windows_registry_capture.hpp"
 #include <windows.h>
 #include <objbase.h>
+#include <iostream>
 int main(){
     using namespace initzero;
     GUID g{};wchar_t id[40]{};
@@ -11,7 +12,7 @@ int main(){
     auto root=std::filesystem::temp_directory_path()/(std::wstring(L"initZero-production-test-")+id);
     auto dir=root/id;std::error_code ec;
     std::string setup_error;
-    if(!ensure_private_journal_directory(root,setup_error)||!ensure_private_journal_directory(dir,setup_error))return 2;
+    if(!ensure_private_journal_directory(root,setup_error)||!ensure_private_journal_directory(dir,setup_error)){std::cerr<<setup_error<<'\n';return 2;}
     struct Cleanup{std::filesystem::path p;~Cleanup(){std::error_code e;std::filesystem::remove_all(p,e);}} cleanup{root};
     TransactionLock lock;std::string error;if(!lock.acquire(error))return 3;
     RecoveryRecord r{{L"Synthetic",1,{65,0,0,0}}},latest;
@@ -19,7 +20,7 @@ int main(){
     r.scope=RecoveryScope::production_run;r.transaction_id=id;r.approval={ApprovalStatus::absent};
     r.executable_path=L"C:\\Synthetic.exe";r.executable_id[0]=1;r.executable_size=1;
     if(append_journal(dir,r,error))return 5;
-    if(!append_journal(dir,r,error,r.scope))return 6;
+    if(!append_journal(dir,r,error,r.scope)){std::cerr<<error<<'\n';return 6;}
     if(inspect_journal(dir,latest,error)!=JournalStatus::invalid)return 7;
     if(scan_journal_catalog(root,error,r.scope).permits_production_review())return 8;
     r.stage=JournalStage::intent_recorded;
