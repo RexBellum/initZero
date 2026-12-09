@@ -45,3 +45,7 @@
 - [x] CI #117 passed isolated registry adoption/restoration cycle.
 - [x] IZR3 explicit source scope, sandbox transaction identity and read-only interrupted-state reconciliation source.
 - [ ] Validate latest CI, production source binding, StartupApproved preservation, concurrency and replay handling before ordinary startup adoption.
+
+- [x] Eligibility module and approval capture integrated; IZR4 combined backup codec and CLI comparison.
+- [x] Native file identity query and test source; restoration backend identity check.
+- [ ] Validate IZR4 on Windows, link identity to adoption policy, transaction locking, production backend and GUI.
