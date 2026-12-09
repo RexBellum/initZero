@@ -60,3 +60,6 @@
 - [x] CI #164 passed append-only sandbox journal tests; owner reports local tests passed.
 - [x] Central journal root resolution, read-only catalog, conservative sandbox gate and CLI diagnostics (source).
 - [ ] Production root initialization, gate integration into every mutation, managed catalog, ordinary startup backend and recovery UI.
+
+- [x] Explicit journal initialization and persistent sandbox coordinator, enforced gate, CLI and integration tests (source).
+- [ ] Production startup backend, managed app catalog, interrupted transaction repair, production ACL and replay guarantees.
