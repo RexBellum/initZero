@@ -21,7 +21,7 @@ TransactionResult adopt(AdoptionBackend& b,RecoveryRecord& r){
     return TransactionResult::completed;
 }
 TransactionResult restore(AdoptionBackend& b,RecoveryRecord& r){
-    if(!valid(r)||r.stage!=JournalStage::change_verified)return TransactionResult::rejected;
+    if(!valid(r)||!b.matches_identity||!b.matches_identity(r)||r.stage!=JournalStage::change_verified)return TransactionResult::rejected;
     RegistrySnapshot current;auto state=b.observe(current);
     if(state==Observation::unavailable||(state==Observation::present&&current!=r.original))return TransactionResult::conflict;
     if(state==Observation::absent&&!b.restore_if_absent(r.original))return TransactionResult::conflict;
