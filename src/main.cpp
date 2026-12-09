@@ -3,6 +3,7 @@
 #include "initzero/windows_approval_capture.hpp"
 #include "initzero/windows_recovery_storage.hpp"
 #include "initzero/windows_journal_catalog.hpp"
+#include "initzero/windows_sandbox_coordinator.hpp"
 #include "initzero/windows_transaction_lock.hpp"
 #include <iostream>
 #include <filesystem>
@@ -21,6 +22,16 @@ std::string ascii_id(const wchar_t* input) {
     std::string result;
     for(;*input;++input) { if(*input>127 || *input<0) return {}; result.push_back(static_cast<char>(*input)); }
     return result;
+}
+int sandbox_command(int argc,wchar_t** argv){
+    auto mode=std::wstring_view(argv[1]);std::string error;std::filesystem::path root;std::wstring id;
+    if((mode==L"--sandbox-restore"?argc!=3:argc!=2))return 2;
+    if(!initzero::default_journal_root(root,error)){std::cerr<<error<<'\n';return 2;}
+    bool ok=mode==L"--journal-init"?initzero::initialize_journal_root(root,error):
+        mode==L"--sandbox-begin"?initzero::begin_sandbox_transaction(root,id,error):initzero::restore_sandbox_transaction(root,argv[2],error);
+    if(!id.empty())std::wcout<<L"Sandbox transaction: "<<id<<L"\n";
+    if(!ok){std::cerr<<error<<'\n';return 2;}
+    std::wcout<<L"Operation completed. No startup entries modified.\n";return 0;
 }
 int journal_status(){
     std::string error;std::filesystem::path root;
@@ -147,6 +158,7 @@ int preview(int argc,wchar_t** argv) {
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc>1&&(std::wstring_view(argv[1])==L"--journal-init"||std::wstring_view(argv[1])==L"--sandbox-begin"||std::wstring_view(argv[1])==L"--sandbox-restore"))return sandbox_command(argc,argv);
     if(argc==2&&std::wstring_view(argv[1])==L"--journal-status")return journal_status();
     if(argc>1&&(std::wstring_view(argv[1])==L"--backup-run"||std::wstring_view(argv[1])==L"--inspect-backup"))return recovery_command(argc,argv);
     if(argc>1 && (std::wstring_view(argv[1])==L"--profile-init" || std::wstring_view(argv[1])==L"--profile-edit" || std::wstring_view(argv[1])==L"--profile-list")) return profile_command(argc,argv);
