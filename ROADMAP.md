@@ -1,6 +1,6 @@
 # initZero roadmap — 2026-12-08
 
-Current phase: 0.2. CI #180 passed at 33ee64a; owner confirmed local persistent sandbox workflow. New managed catalog projection awaits CI. No production startup mutation or process execution is enabled.
+Current phase: 0.2. CI #196 passed IZR5 and production policy; owner confirmed local tests. Production journal and catalog source updates await validation. No production startup mutation or process execution is enabled.
 
 Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milestone numbers are planning targets, not released versions.
 
@@ -18,8 +18,10 @@ Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milest
 - [x] User SID, source scope, transaction identity and file identity review.
 - [x] Cooperative transaction mutex, append-only journal, catalog discovery and sandbox gate.
 - [x] Persistent sandbox initialization, adoption and cross-launch restoration (CI #180 and owner validation).
-- [x] Read-only sandbox managed catalog projection and CLI (source; CI pending).
-- [ ] Production record scope, canonical source identity, executable protection policy and explicit approval.
+- [x] Read-only sandbox managed catalog projection and CLI (CI #188 passed).
+- [x] IZR5 production record scope and preliminary source conflict policy (CI #196 passed).
+- [x] Separate production journal scope and catalog projection (source; CI pending).
+- [ ] Trusted executable protection policy, canonical Windows source identity and explicit approval.
 - [ ] Production journal ACL/path hardening, interruption handling, replay/rollback safeguards and concurrent external changes.
 - [ ] Production managed catalog with multiple applications and per-entry conflict handling.
 - [ ] Reversible production adoption and restoration of eligible HKCU Run entries, preserving approval state.
