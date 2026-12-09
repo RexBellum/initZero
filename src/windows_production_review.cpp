@@ -10,7 +10,7 @@
 #include "initzero/managed_catalog.hpp"
 #include <windows.h>
 namespace initzero {
-ProductionReview inspect_production_candidate(const std::wstring& name,const std::filesystem::path& root){
+ProductionReview inspect_production_candidate(const std::wstring& name,const std::filesystem::path& root,const ProfileStore* profiles,const Bindings* bindings,const std::string& app_id,bool owner_reviewed){
     ProductionReview out;std::string error;
     auto fail=[&](const wchar_t* why){out.reason=why;return out;};
     TransactionLock lock;if(!lock.acquire(error))return fail(L"Transaction lock unavailable");
@@ -23,7 +23,8 @@ ProductionReview inspect_production_candidate(const std::wstring& name,const std
     }
     if(!entry)return fail(L"Current-user Run entry not found");
     auto protection=screen_application_protection(entry->executable);
-    if(protection.classification==ProtectionClass::protected_app){out.reason=protection.reason;return out;}
+    if(protection.classification==ProtectionClass::protected_app){out.classification=protection.classification;out.reason=protection.reason;return out;}
+    if(profiles&&bindings){out.classification=classify_profile_candidate(*profiles,*bindings,app_id,entry->executable,protection.reviewable,owner_reviewed);if(out.classification==ProtectionClass::protected_app)return fail(L"Profile policy protects this application");}
     FileIdentity identity;
     if(!query_file_identity(entry->executable,identity,error))return fail(L"Executable identity unavailable");
     auto review=review_user_run(inventory,name,entry->executable,identity,false);
@@ -49,6 +50,6 @@ ProductionReview inspect_production_candidate(const std::wstring& name,const std
     // Hypothetical classification only, to evaluate history independently.
     if(evaluate_production_plan(r,ProtectionClass::reviewed_nonessential,history)!=ProductionDecision::review_required)return fail(L"Source conflict or unresolved history");
     out.history_clear=true;
-    out.reason=protection.reason+L"; production authorization disabled";return out;
+    out.reason=out.classification==ProtectionClass::reviewed_nonessential?L"Owner-reviewed profile candidate; production mutation disabled":protection.reason+L"; production authorization disabled";return out;
 }
 }
