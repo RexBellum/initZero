@@ -1,5 +1,8 @@
 #include "initzero/windows_recovery_storage.hpp"
 #include "initzero/recovery_codec.hpp"
+#include "initzero/windows_journal_security.hpp"
+#include "initzero/windows_registry_capture.hpp"
+#include <sddl.h>
 #include <windows.h>
 #include <dpapi.h>
 #include <objbase.h>
@@ -30,10 +33,21 @@ bool save_recovery_record(const std::filesystem::path& path,const RecoveryRecord
     GUID id{};wchar_t guid[40]{};
     if(FAILED(CoCreateGuid(&id))||!StringFromGUID2(id,guid,40)){error="Temporary name failed";return false;}
     auto temp=path.parent_path()/(std::wstring(L".initzero-recovery-")+guid+L".tmp");
-    HANDLE h=CreateFileW(temp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+    PSECURITY_DESCRIPTOR sd=nullptr;
+    struct SecurityGuard{PSECURITY_DESCRIPTOR& p;~SecurityGuard(){if(p)LocalFree(p);}} security_guard{sd};
+    SECURITY_ATTRIBUTES sa{sizeof(sa),nullptr,FALSE};
+    if(record.scope==RecoveryScope::production_run){
+        std::wstring sid;
+        if(!current_user_sid(sid,error)||sid!=record.owner_sid||!verify_private_journal_object(path.parent_path(),error))return false;
+        auto sddl=L"O:"+sid+L"D:P(A;;FA;;;"+sid+L")(A;;FA;;;SY)";
+        if(!ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl.c_str(),SDDL_REVISION_1,&sd,nullptr)){error="Cannot construct recovery file ACL";return false;}
+        sa.lpSecurityDescriptor=sd;
+    }
+    HANDLE h=CreateFileW(temp.c_str(),GENERIC_WRITE,0,sd?&sa:nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
     if(h==INVALID_HANDLE_VALUE){error="Cannot create temporary recovery file";return false;}
     DWORD written=0;bool ok=WriteFile(h,output.pbData,output.cbData,&written,nullptr)&&written==output.cbData&&FlushFileBuffers(h);
     if(!CloseHandle(h))ok=false;
+    if(ok&&record.scope==RecoveryScope::production_run)ok=verify_private_journal_object(temp,error);
     if(ok)ok=MoveFileExW(temp.c_str(),path.c_str(),MOVEFILE_WRITE_THROUGH|(create_only?0:MOVEFILE_REPLACE_EXISTING))!=FALSE;
     if(!ok){DeleteFileW(temp.c_str());error="Recovery file publish failed";return false;}
     error.clear();return true;
