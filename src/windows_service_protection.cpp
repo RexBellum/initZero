@@ -49,3 +49,4 @@ ServiceEvidence screen_service_executable(const std::wstring& path){
     }while(resume);
     return incomplete?ServiceEvidence::unavailable:ServiceEvidence::no_match;
 }
+} // namespace initzero
