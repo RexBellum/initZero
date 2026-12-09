@@ -1,4 +1,5 @@
 #include "initzero/windows_sandbox_coordinator.hpp"
+#include "initzero/windows_journal_security.hpp"
 #include "initzero/windows_journal_catalog.hpp"
 #include "initzero/windows_transaction_lock.hpp"
 #include "initzero/windows_registry_capture.hpp"
@@ -45,7 +46,8 @@ bool initialize_journal_root(const std::filesystem::path& root,std::string& erro
 }
 bool initialize_production_journal_root(const std::filesystem::path& root,std::string& error){
     TransactionLock lock;if(!lock.acquire(error))return false;
-    if(!root.is_absolute()||root.lexically_normal()!=root||GetDriveTypeW(root.root_path().c_str())!=DRIVE_FIXED||!ensure_directory(root)){error="Cannot initialize safe production journal root";return false;}
+    if(!root.is_absolute()||root.lexically_normal()!=root||GetDriveTypeW(root.root_path().c_str())!=DRIVE_FIXED||!ensure_directory(root.parent_path())){error="Cannot initialize safe production journal parent";return false;}
+    if(!ensure_private_journal_directory(root,error))return false;
     auto catalog=scan_journal_catalog(root,error,RecoveryScope::production_run);
     if(!catalog.permits_production_review()){error="Production journal unavailable or unresolved";return false;}
     return true;
