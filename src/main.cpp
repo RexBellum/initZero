@@ -3,6 +3,7 @@
 #include "initzero/windows_approval_capture.hpp"
 #include "initzero/windows_recovery_storage.hpp"
 #include "initzero/windows_journal_catalog.hpp"
+#include "initzero/managed_catalog.hpp"
 #include "initzero/windows_sandbox_coordinator.hpp"
 #include "initzero/windows_transaction_lock.hpp"
 #include <iostream>
@@ -32,6 +33,24 @@ int sandbox_command(int argc,wchar_t** argv){
     if(!id.empty())std::wcout<<L"Sandbox transaction: "<<id<<L"\n";
     if(!ok){std::cerr<<error<<'\n';return 2;}
     std::wcout<<L"Operation completed. No startup entries modified.\n";return 0;
+}
+int managed_status(){
+    std::filesystem::path root;std::string error;initzero::TransactionLock lock;
+    if(!initzero::default_journal_root(root,error)||!lock.acquire(error)){std::cerr<<error<<'\n';return 2;}
+    auto catalog=initzero::scan_journal_catalog(root,error);
+    if(!catalog.available){std::cerr<<error<<'\n';return 2;}
+    std::vector<initzero::RecoveryRecord> records;
+    for(const auto& e:catalog.entries){
+        initzero::RecoveryRecord record;
+        auto state=initzero::inspect_journal(root/e.transaction_id,record,error);
+        if((state!=initzero::JournalStatus::adopted&&state!=initzero::JournalStatus::restored)||record.transaction_id!=e.transaction_id){std::cerr<<"Unresolved journal; catalog unavailable.\n";return 2;}
+        records.push_back(std::move(record));
+    }
+    auto managed=initzero::project_managed_catalog(records);
+    if(!managed.valid){std::cerr<<"Invalid managed catalog.\n";return 2;}
+    std::wcout<<L"Sandbox managed entries (journal evidence only): "<<managed.active.size()<<L"\n";
+    for(const auto& e:managed.active)std::wcout<<e.transaction_id<<L" | "<<e.value_name<<L"\n";
+    std::wcout<<L"No production applications managed. No startup changes.\n";return 0;
 }
 int journal_status(){
     std::string error;std::filesystem::path root;
@@ -158,6 +177,7 @@ int preview(int argc,wchar_t** argv) {
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc==2&&std::wstring_view(argv[1])==L"--managed-status")return managed_status();
     if(argc>1&&(std::wstring_view(argv[1])==L"--journal-init"||std::wstring_view(argv[1])==L"--sandbox-begin"||std::wstring_view(argv[1])==L"--sandbox-restore"))return sandbox_command(argc,argv);
     if(argc==2&&std::wstring_view(argv[1])==L"--journal-status")return journal_status();
     if(argc>1&&(std::wstring_view(argv[1])==L"--backup-run"||std::wstring_view(argv[1])==L"--inspect-backup"))return recovery_command(argc,argv);
