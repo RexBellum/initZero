@@ -75,3 +75,5 @@ Recovery format IZR3 distinguishes legacy records, read-only user Run backups an
 IZR4 backups include opaque StartupApproved data or its observed absence. Backup rechecks both values before saving; inspection reports approval comparison separately. Older records do not contain approval data. Native executable identity queries now expose volume/file ID, size and last-write time; these are observational only. Production mutation remains disabled.
 
 Native adoption review now compares a supplied expected executable identity with the current Run command and inventory evidence. The cooperative per-user transaction mutex is available as infrastructure; it does not yet guard production writes. Ordinary startup mutation is still disabled. CI #147 passed the preceding IZR4 and identity baseline.
+
+The sandbox transaction test now uses an append-only encrypted journal with four stage files and the cooperative transaction lock. `windows_journal_tests` checks stage ordering, identity mismatches, duplicate stages and missing intermediate files. Journal inspection classifies incomplete, adopted, restored and invalid sequences. No production startup writes are enabled.
