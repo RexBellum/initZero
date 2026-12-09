@@ -1,4 +1,5 @@
 #include "initzero/windows_production_review.hpp"
+#include "initzero/windows_protection.hpp"
 #include "initzero/windows_adoption_review.hpp"
 #include "initzero/windows_startup.hpp"
 #include "initzero/windows_registry_capture.hpp"
@@ -21,6 +22,8 @@ ProductionReview inspect_production_candidate(const std::wstring& name,const std
         }
     }
     if(!entry)return fail(L"Current-user Run entry not found");
+    auto protection=screen_application_protection(entry->executable);
+    if(protection.classification==ProtectionClass::protected_app){out.reason=protection.reason;return out;}
     FileIdentity identity;
     if(!query_file_identity(entry->executable,identity,error))return fail(L"Executable identity unavailable");
     auto review=review_user_run(inventory,name,entry->executable,identity,false);
@@ -46,6 +49,6 @@ ProductionReview inspect_production_candidate(const std::wstring& name,const std
     // Hypothetical classification only, to evaluate history independently.
     if(evaluate_production_plan(r,ProtectionClass::reviewed_nonessential,history)!=ProductionDecision::review_required)return fail(L"Source conflict or unresolved history");
     out.history_clear=true;
-    return fail(L"Protection classification unknown; production authorization disabled");
+    out.reason=protection.reason+L"; production authorization disabled";return out;
 }
 }
