@@ -40,3 +40,8 @@
 - [ ] 0.5: capture, telemetry and conditional launch.
 - [ ] 0.6+: optional environment modules.
 - [ ] 1.0: stable release after safety validation.
+
+### Recovery safety gate
+- [x] CI #117 passed isolated registry adoption/restoration cycle.
+- [x] IZR3 explicit source scope, sandbox transaction identity and read-only interrupted-state reconciliation source.
+- [ ] Validate latest CI, production source binding, StartupApproved preservation, concurrency and replay handling before ordinary startup adoption.
