@@ -93,3 +93,5 @@ Production journal scope and separate ProductionJournal root resolution are impl
 The portable adoption consent component binds explicit confirmation to an exact production recovery snapshot and consumes that consent once, including on rejected attempts. Fresh protection classification and transaction history are required at consumption. This component is not connected to production mutation; protection classification remains unresolved.
 
 The portable production transaction engine now consumes snapshot-bound consent, requires verified capture and intent journal stages before calling a backend removal callback, and records verified completion only after an absence check. Tests use an in-memory backend; no Windows production writer is registered.
+
+Portable production restoration requires explicit confirmation, reloading a verified production journal, conflict-aware observation and verified completion. If restoration succeeded but journal append failed, a retry can verify the original state without rewriting it. No native production writer is connected.
