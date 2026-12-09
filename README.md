@@ -101,3 +101,5 @@ Native production review now screens Windows system directory paths as protected
 `--review-profile-run VALUE PROFILES BINDINGS APP_ID --confirm-nonessential` performs read-only owner-reviewed classification. Requires exact executable binding, profile membership, no protected/persistent policy and successful native negative screening. It does not save consent or authorize startup mutation.
 
 Production review now checks registered Win32 service executable identities through read-only SCM queries. Incomplete service enumeration/configuration evidence blocks positive classification. A successful profile review constructs a transient IZR5 snapshot after recapture and identity checks; it does not save consent or modify startup.
+
+`--preflight-run VALUE PROFILES BINDINGS APP_ID --confirm-nonessential` rehearses live production consent with two snapshots, locked history revalidation and read-only original/approval/file identity observation. It never writes a journal or modifies startup. The profile files are loaded once for this diagnostic, not transaction-safe persistent policy inputs.
