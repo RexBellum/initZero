@@ -4,6 +4,7 @@
 #include "initzero/windows_recovery_storage.hpp"
 #include "initzero/windows_journal_catalog.hpp"
 #include "initzero/windows_production_review.hpp"
+#include "initzero/windows_production_preflight.hpp"
 #include "initzero/managed_catalog.hpp"
 #include "initzero/windows_sandbox_coordinator.hpp"
 #include "initzero/windows_transaction_lock.hpp"
@@ -183,7 +184,7 @@ int wmain(int argc,wchar_t** argv) {
         if(!initzero::default_production_journal_root(root,error)||!initzero::initialize_production_journal_root(root,error)){std::cerr<<error<<'\n';return 2;}
         std::wcout<<L"Production journal initialized: "<<root.wstring()<<L"\nNo startup changes.\n";return 0;
     }
-    if(argc==7&&std::wstring_view(argv[1])==L"--review-profile-run"){
+    if(argc==7&&(std::wstring_view(argv[1])==L"--review-profile-run"||std::wstring_view(argv[1])==L"--preflight-run")){
         if(std::wstring_view(argv[6])!=L"--confirm-nonessential")return 2;
         std::string error;std::filesystem::path root;
         initzero::ProfileStore profiles;initzero::Bindings bindings;
@@ -192,6 +193,11 @@ int wmain(int argc,wchar_t** argv) {
         std::wifstream bf;bf.imbue(std::locale(std::locale::classic(),new std::codecvt_utf8_utf16<wchar_t>));
         bf.open(std::filesystem::path(argv[4]));
         if(!initzero::read_bindings(bf,profiles,bindings,error)||!initzero::default_production_journal_root(root,error)){std::cerr<<error<<'\n';return 2;}
+        if(std::wstring_view(argv[1])==L"--preflight-run"){
+            auto preflight=initzero::rehearse_production_consent(argv[2],root,profiles,bindings,ascii_id(argv[5]));
+            std::wcout<<L"Preflight: "<<(preflight.ready?L"passed":L"blocked")<<L"\n"<<preflight.reason<<L"\nNo startup or journal changes.\n";
+            return preflight.ready?0:1;
+        }
         auto review=initzero::inspect_production_candidate(argv[2],root,&profiles,&bindings,ascii_id(argv[5]),true);
         using P=initzero::ProtectionClass;
         std::wcout<<L"Classification: "<<(review.classification==P::reviewed_nonessential?L"owner-reviewed nonessential":review.classification==P::protected_app?L"protected":L"unknown")<<L"\nSource evidence: "<<(review.evidence_complete?L"preliminary checks passed":L"incomplete")<<L"\nHistory: "<<(review.history_clear?L"clear":L"not cleared")<<L"\n"<<review.reason<<L"\nNo startup changes.\n";
