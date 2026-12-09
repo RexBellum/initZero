@@ -20,3 +20,5 @@ The persistent sandbox coordinator holds the transaction mutex while inspecting 
 Managed catalog projection accepts sandbox histories only, rejects duplicate IDs and incomplete stages, and excludes restored histories. CLI checks the central journal under the cooperative lock. It does not prove current Registry state, protect against whole-directory rollback, or authorize execution.
 
 Production journal validation explicitly selects production_run scope and checks executable identity across stages. Production catalog projection rejects mixed owners and duplicate active ASCII source names. Scope separation is not authorization. Process-SID hive capture and thread impersonation rejection reduce identity ambiguity; production mutation, ACL hardening and rollback resistance remain pending.
+
+Read-only production review uses hypothetical nonessential classification only for checking history conflicts; actual protection classification stays unknown and authorization is denied. Observations are non-atomic and not reusable authorization. Dedicated production journal tests use synthetic records in temporary directories and do not access startup keys.
