@@ -3,6 +3,7 @@
 #include "initzero/windows_approval_capture.hpp"
 #include "initzero/windows_recovery_storage.hpp"
 #include "initzero/windows_journal_catalog.hpp"
+#include "initzero/windows_production_review.hpp"
 #include "initzero/managed_catalog.hpp"
 #include "initzero/windows_sandbox_coordinator.hpp"
 #include "initzero/windows_transaction_lock.hpp"
@@ -177,6 +178,13 @@ int preview(int argc,wchar_t** argv) {
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc==3&&std::wstring_view(argv[1])==L"--review-run"){
+        std::filesystem::path root;std::string error;
+        if(!initzero::default_production_journal_root(root,error)){std::cerr<<error<<'\n';return 2;}
+        auto review=initzero::inspect_production_candidate(argv[2],root);
+        std::wcout<<L"Source evidence: "<<(review.evidence_complete?L"preliminary checks passed":L"incomplete")<<L"\nHistory: "<<(review.history_clear?L"clear":L"not cleared")<<L"\nBlocked: "<<review.reason<<L"\nNo startup changes.\n";
+        return 1;
+    }
     if(argc==2&&std::wstring_view(argv[1])==L"--managed-status")return managed_status();
     if(argc>1&&(std::wstring_view(argv[1])==L"--journal-init"||std::wstring_view(argv[1])==L"--sandbox-begin"||std::wstring_view(argv[1])==L"--sandbox-restore"))return sandbox_command(argc,argv);
     if(argc==2&&std::wstring_view(argv[1])==L"--journal-status")return journal_status();
