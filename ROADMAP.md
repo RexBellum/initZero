@@ -56,3 +56,7 @@
 - [x] CI #156 passed lock and identity baseline.
 - [x] Append-only encrypted stage journal, sequence validation, sandbox integration and tests (source).
 - [ ] Production journal directory discovery, persistent global mutation gate, replay resistance and production backend.
+
+- [x] CI #164 passed append-only sandbox journal tests; owner reports local tests passed.
+- [x] Central journal root resolution, read-only catalog, conservative sandbox gate and CLI diagnostics (source).
+- [ ] Production root initialization, gate integration into every mutation, managed catalog, ordinary startup backend and recovery UI.
