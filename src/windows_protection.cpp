@@ -26,6 +26,6 @@ ProtectionReview screen_application_protection(const std::wstring& path){
     FileIdentity identity;std::string error;
     if(!query_file_identity(path,identity,error))return unknown(L"Executable identity unavailable");
     // Never promote a file solely because its path is outside Windows.
-    return unknown(L"No trusted nonessential classification; explicit policy review required");
+    return {ProtectionClass::unknown,L"No trusted nonessential classification; explicit policy review required",true};
 }
 }
