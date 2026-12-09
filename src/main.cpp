@@ -1,5 +1,6 @@
 #include "initzero/windows_startup.hpp"
 #include "initzero/windows_registry_capture.hpp"
+#include "initzero/windows_approval_capture.hpp"
 #include "initzero/windows_recovery_storage.hpp"
 #include <iostream>
 #include <filesystem>
@@ -29,18 +30,24 @@ int recovery_command(int argc,wchar_t** argv) {
     if(mode==L"--backup-run"){
         if(initzero::capture_user_run(argv[2],record.original,error)!=initzero::CaptureStatus::found){std::cerr<<(error.empty()?"Run value absent":error)<<'\n';return 2;}
         record.owner_sid=sid;record.scope=initzero::RecoveryScope::user_run_backup;
+        record.approval=initzero::capture_user_run_approval(argv[2]);
+        initzero::RegistrySnapshot recheck;
+        if(record.approval.status==initzero::ApprovalStatus::unavailable||initzero::capture_user_run(argv[2],recheck,error)!=initzero::CaptureStatus::found||recheck!=record.original||initzero::capture_user_run_approval(argv[2])!=record.approval){std::cerr<<"Cannot verify combined snapshot; no backup written.\n";return 2;}
         std::filesystem::path path(argv[3]);
         if(!initzero::save_recovery_record(path,record,true,error)){std::cerr<<error<<'\n';return 2;}
         initzero::RecoveryRecord verified;
-        if(!initzero::load_recovery_record(path,verified,error)||verified.original!=record.original||verified.owner_sid!=sid||verified.registry_view!=64||verified.stage!=record.stage||verified.scope!=record.scope){std::cerr<<"Backup verification failed; file may exist. No Registry changes.\n";return 2;}
-        std::cout<<"Encrypted backup saved and verified. No Registry changes.\n";return 0;
+        if(!initzero::load_recovery_record(path,verified,error)||verified.original!=record.original||verified.owner_sid!=sid||verified.registry_view!=64||verified.stage!=record.stage||verified.scope!=record.scope||verified.approval!=record.approval){std::cerr<<"Backup verification failed; file may exist. No Registry changes.\n";return 2;}
+        std::cout<<"Encrypted Run and StartupApproved backup saved and verified. No Registry changes.\n";return 0;
     }
     if(!initzero::load_recovery_record(argv[2],record,error)){std::cerr<<error<<'\n';return 2;}
     if(record.scope==initzero::RecoveryScope::sandbox||record.owner_sid.empty()||record.owner_sid!=sid||record.registry_view!=64){std::cerr<<"Backup scope or owner cannot be verified.\n";return 2;}
     initzero::RegistrySnapshot observed;
     auto status=initzero::capture_user_run(record.original.value_name,observed,error);
     if(status==initzero::CaptureStatus::unavailable){std::cerr<<error<<'\n';return 2;}
-    std::cout<<"Owner verified; backup scope inferred for legacy records. Current entry: "<<(status==initzero::CaptureStatus::absent?"absent":observed==record.original?"matches backup":"differs from backup")<<". No Registry changes.\n";return 0;
+    std::cout<<"Owner verified; backup scope inferred for legacy records. Current entry: "<<(status==initzero::CaptureStatus::absent?"absent":observed==record.original?"matches backup":"differs from backup")<<". No Registry changes.\n";
+    if(record.approval.status==initzero::ApprovalStatus::unavailable)std::cout<<"StartupApproved: not recorded in backup.\n";
+    else{auto approval=initzero::capture_user_run_approval(record.original.value_name);std::cout<<"StartupApproved: "<<(approval.status==initzero::ApprovalStatus::unavailable?"unavailable":approval==record.approval?"matches backup":"differs from backup")<<".\n";}
+    return 0;
 }
 int profile_command(int argc,wchar_t** argv) {
     if(argc<3) { std::cerr<<"Usage: initZero.exe --profile-init FILE | --profile-edit FILE OP ID [ARGS] | --profile-list FILE\n"; return 2; }
