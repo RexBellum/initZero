@@ -52,3 +52,7 @@
 
 - [x] Cooperative per-user transaction mutex and Windows identity-review adapter source, registered in build.
 - [ ] Validate lock and review integration; durable interrupted-owner latch, production journal and backend, replay protection, graphical adoption.
+
+- [x] CI #156 passed lock and identity baseline.
+- [x] Append-only encrypted stage journal, sequence validation, sandbox integration and tests (source).
+- [ ] Production journal directory discovery, persistent global mutation gate, replay resistance and production backend.
