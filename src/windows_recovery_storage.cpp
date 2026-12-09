@@ -2,8 +2,8 @@
 #include "initzero/recovery_codec.hpp"
 #include "initzero/windows_journal_security.hpp"
 #include "initzero/windows_registry_capture.hpp"
-#include <sddl.h>
 #include <windows.h>
+#include <sddl.h>
 #include <dpapi.h>
 #include <objbase.h>
 #include <sstream>
