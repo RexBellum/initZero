@@ -1,4 +1,5 @@
 #include "initzero/windows_journal_catalog.hpp"
+#include "initzero/windows_journal_security.hpp"
 #include "initzero/windows_transaction_lock.hpp"
 #include "initzero/windows_registry_capture.hpp"
 #include <windows.h>
@@ -9,7 +10,8 @@ int main(){
     if(FAILED(CoCreateGuid(&g))||!StringFromGUID2(g,id,40))return 1;
     auto root=std::filesystem::temp_directory_path()/(std::wstring(L"initZero-production-test-")+id);
     auto dir=root/id;std::error_code ec;
-    if(!std::filesystem::create_directories(dir,ec))return 2;
+    std::string setup_error;
+    if(!ensure_private_journal_directory(root,setup_error)||!ensure_private_journal_directory(dir,setup_error))return 2;
     struct Cleanup{std::filesystem::path p;~Cleanup(){std::error_code e;std::filesystem::remove_all(p,e);}} cleanup{root};
     TransactionLock lock;std::string error;if(!lock.acquire(error))return 3;
     RecoveryRecord r{{L"Synthetic",1,{65,0,0,0}}},latest;
