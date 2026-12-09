@@ -1,6 +1,6 @@
 # initZero roadmap — 2026-12-08
 
-Current phase: 0.2. CI #196 passed IZR5 and production policy; owner confirmed local tests. Production journal and catalog source updates await validation. No production startup mutation or process execution is enabled.
+Current phase: 0.2. CI #209 passed corrected scoped journal and catalog build; owner confirmed local tests. Production review diagnostics and journal integration tests await validation. Production writes disabled.
 
 Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milestone numbers are planning targets, not released versions.
 
@@ -20,7 +20,8 @@ Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milest
 - [x] Persistent sandbox initialization, adoption and cross-launch restoration (CI #180 and owner validation).
 - [x] Read-only sandbox managed catalog projection and CLI (CI #188 passed).
 - [x] IZR5 production record scope and preliminary source conflict policy (CI #196 passed).
-- [x] Separate production journal scope and catalog projection (source; CI pending).
+- [x] Separate production journal scope and catalog projection (CI #209 passed). 
+- [x] Read-only production candidate review and dedicated journal integration test (source; CI pending).
 - [ ] Trusted executable protection policy, canonical Windows source identity and explicit approval.
 - [ ] Production journal ACL/path hardening, interruption handling, replay/rollback safeguards and concurrent external changes.
 - [ ] Production managed catalog with multiple applications and per-entry conflict handling.
