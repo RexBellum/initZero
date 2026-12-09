@@ -178,6 +178,11 @@ int preview(int argc,wchar_t** argv) {
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc==2&&std::wstring_view(argv[1])==L"--production-journal-init"){
+        std::filesystem::path root;std::string error;
+        if(!initzero::default_production_journal_root(root,error)||!initzero::initialize_production_journal_root(root,error)){std::cerr<<error<<'\n';return 2;}
+        std::wcout<<L"Production journal initialized: "<<root.wstring()<<L"\nNo startup changes.\n";return 0;
+    }
     if(argc==3&&std::wstring_view(argv[1])==L"--review-run"){
         std::filesystem::path root;std::string error;
         if(!initzero::default_production_journal_root(root,error)){std::cerr<<error<<'\n';return 2;}
