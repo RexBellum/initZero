@@ -49,3 +49,6 @@
 - [x] Eligibility module and approval capture integrated; IZR4 combined backup codec and CLI comparison.
 - [x] Native file identity query and test source; restoration backend identity check.
 - [ ] Validate IZR4 on Windows, link identity to adoption policy, transaction locking, production backend and GUI.
+
+- [x] Cooperative per-user transaction mutex and Windows identity-review adapter source, registered in build.
+- [ ] Validate lock and review integration; durable interrupted-owner latch, production journal and backend, replay protection, graphical adoption.
