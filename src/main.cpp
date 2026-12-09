@@ -2,6 +2,8 @@
 #include "initzero/windows_registry_capture.hpp"
 #include "initzero/windows_approval_capture.hpp"
 #include "initzero/windows_recovery_storage.hpp"
+#include "initzero/windows_journal_catalog.hpp"
+#include "initzero/windows_transaction_lock.hpp"
 #include <iostream>
 #include <filesystem>
 #include <string_view>
@@ -19,6 +21,21 @@ std::string ascii_id(const wchar_t* input) {
     std::string result;
     for(;*input;++input) { if(*input>127 || *input<0) return {}; result.push_back(static_cast<char>(*input)); }
     return result;
+}
+int journal_status(){
+    std::string error;std::filesystem::path root;
+    if(!initzero::default_journal_root(root,error)){std::cerr<<error<<'\n';return 2;}
+    initzero::TransactionLock lock;if(!lock.acquire(error)){std::cerr<<error<<'\n';return 2;}
+    auto catalog=initzero::scan_journal_catalog(root,error);
+    std::wcout<<L"Journal root: "<<root.wstring()<<L"\n";
+    if(!catalog.available){std::cout<<"Journal unavailable: "<<error<<"\n";return 2;}
+    for(auto const& e:catalog.entries){
+        using S=initzero::JournalStatus;
+        auto label=e.status==S::empty?L"empty":e.status==S::incomplete?L"incomplete":e.status==S::adopted?L"adopted":e.status==S::restored?L"restored":L"invalid";
+        std::wcout<<e.transaction_id<<L" | "<<label<<L"\n";
+    }
+    std::wcout<<L"Sandbox transaction gate: "<<(catalog.permits_new_transaction()?L"clear":L"blocked")<<L"\nProduction startup mutation disabled.\n";
+    return catalog.permits_new_transaction()?0:1;
 }
 int recovery_command(int argc,wchar_t** argv) {
     auto mode=std::wstring_view(argv[1]);std::string error;
@@ -130,6 +147,7 @@ int preview(int argc,wchar_t** argv) {
 #include "initzero/windows_metadata.hpp"
 #include "initzero/windows_processes.hpp"
 int wmain(int argc,wchar_t** argv) {
+    if(argc==2&&std::wstring_view(argv[1])==L"--journal-status")return journal_status();
     if(argc>1&&(std::wstring_view(argv[1])==L"--backup-run"||std::wstring_view(argv[1])==L"--inspect-backup"))return recovery_command(argc,argv);
     if(argc>1 && (std::wstring_view(argv[1])==L"--profile-init" || std::wstring_view(argv[1])==L"--profile-edit" || std::wstring_view(argv[1])==L"--profile-list")) return profile_command(argc,argv);
     if(argc>1 && std::wstring_view(argv[1])==L"--live-preview") return live_preview(argc,argv);
