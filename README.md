@@ -77,3 +77,5 @@ IZR4 backups include opaque StartupApproved data or its observed absence. Backup
 Native adoption review now compares a supplied expected executable identity with the current Run command and inventory evidence. The cooperative per-user transaction mutex is available as infrastructure; it does not yet guard production writes. Ordinary startup mutation is still disabled. CI #147 passed the preceding IZR4 and identity baseline.
 
 The sandbox transaction test now uses an append-only encrypted journal with four stage files and the cooperative transaction lock. `windows_journal_tests` checks stage ordering, identity mismatches, duplicate stages and missing intermediate files. Journal inspection classifies incomplete, adopted, restored and invalid sequences. No production startup writes are enabled.
+
+`initZero.exe --journal-status` reads the proposed central journal root in LocalAppData/Bellum Labs/initZero/Journal under the cooperative lock. It reports sandbox journal states and a conservative gate; an uninitialized root is unavailable, not clear. This command does not create directories or alter startup settings. Production mutation remains disabled.
