@@ -3,6 +3,9 @@
 #include <sddl.h>
 namespace initzero {
 bool current_user_sid(std::wstring& sid,std::string& error){
+    HANDLE thread_token{};
+    if(OpenThreadToken(GetCurrentThread(),TOKEN_QUERY,TRUE,&thread_token)){CloseHandle(thread_token);error="Impersonation unsupported";return false;}
+    if(GetLastError()!=ERROR_NO_TOKEN){error="Cannot verify thread identity";return false;}
     HANDLE token{};
     if(!OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token)){error="Cannot query process token";return false;}
     DWORD size=0;GetTokenInformation(token,TokenUser,nullptr,0,&size);
@@ -18,8 +21,9 @@ bool current_user_sid(std::wstring& sid,std::string& error){
 CaptureStatus capture_user_run(const std::wstring& name,RegistrySnapshot& result,std::string& error){
     auto fail=[&](const char* msg){error=msg;return CaptureStatus::unavailable;};
     if(name.empty()||name.size()>16383||name.find(L'\0')!=std::wstring::npos)return fail("Invalid value name");
+    std::wstring sid;if(!current_user_sid(sid,error))return CaptureStatus::unavailable;
     HKEY user{};
-    if(RegOpenCurrentUser(KEY_QUERY_VALUE|KEY_WOW64_64KEY,&user)!=ERROR_SUCCESS)return fail("Cannot open current user");
+    if(RegOpenKeyExW(HKEY_USERS,sid.c_str(),0,KEY_QUERY_VALUE|KEY_WOW64_64KEY,&user)!=ERROR_SUCCESS)return fail("Cannot open process user hive");
     HKEY key{};
     auto status=RegOpenKeyExW(user,L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",0,KEY_QUERY_VALUE|KEY_WOW64_64KEY,&key);
     RegCloseKey(user);
