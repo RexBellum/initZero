@@ -3,12 +3,12 @@
 using namespace initzero;
 int main(){
     RecoveryRecord r{{L"Example",2,{65,0,0,0}},JournalStage::intent_recorded};
-    r.owner_sid=L"S-1-5-21-123";
+    r.owner_sid=L"S-1-5-21-123";r.scope=RecoveryScope::sandbox;r.transaction_id=L"{123}";
     std::ostringstream out;std::string error;
     if(!write_recovery(out,r,error))return 1;
     auto bytes=out.str();RecoveryRecord decoded;
     std::istringstream input(bytes);
-    if(!read_recovery(input,decoded,error)||decoded.original!=r.original||decoded.stage!=r.stage||decoded.owner_sid!=r.owner_sid||decoded.registry_view!=64)return 2;
+    if(!read_recovery(input,decoded,error)||decoded.original!=r.original||decoded.stage!=r.stage||decoded.owner_sid!=r.owner_sid||decoded.registry_view!=64||decoded.scope!=r.scope||decoded.transaction_id!=r.transaction_id)return 2;
     for(size_t n=0;n<bytes.size();++n){std::istringstream short_input(bytes.substr(0,n));if(read_recovery(short_input,decoded,error)||decoded.original!=r.original)return 3;}
     std::istringstream extra(bytes+"x");if(read_recovery(extra,decoded,error))return 4;
     bytes[4]=99;std::istringstream bad(bytes);if(read_recovery(bad,decoded,error))return 5;
