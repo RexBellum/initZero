@@ -1,4 +1,5 @@
 #include "initzero/windows_journal.hpp"
+#include "initzero/windows_journal_security.hpp"
 #include "initzero/windows_recovery_storage.hpp"
 #include "initzero/windows_registry_capture.hpp"
 #include <windows.h>
@@ -27,6 +28,7 @@ JournalStatus inspect_journal(const std::filesystem::path& directory,RecoveryRec
     if(scope!=RecoveryScope::sandbox&&scope!=RecoveryScope::production_run)return fail("Unsupported journal scope");
     if(!safe_directory(directory))return fail("Unsafe or unavailable journal directory");
     std::wstring sid;if(!current_user_sid(sid,error))return JournalStatus::invalid;
+    if(scope==RecoveryScope::production_run&&!verify_private_journal_object(directory,error))return JournalStatus::invalid;
     // Fail closed on unknown artifacts, including an interrupted temporary write.
     std::error_code ec;
     for(std::filesystem::directory_iterator it(directory,ec),end;!ec&&it!=end;it.increment(ec)){
@@ -43,6 +45,7 @@ JournalStatus inspect_journal(const std::filesystem::path& directory,RecoveryRec
             gap=true;continue;
         }
         if(gap||(attrs&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)))return fail("Invalid journal sequence");
+        if(scope==RecoveryScope::production_run&&!verify_private_journal_object(path,error))return JournalStatus::invalid;
         RecoveryRecord next;
         if(!load_recovery_record(path,next,error)||!owned(next,sid,scope)||static_cast<size_t>(next.stage)!=i||(count&&!same(previous,next)))return fail("Journal identity or stage mismatch");
         previous=std::move(next);++count;
