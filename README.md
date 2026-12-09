@@ -69,3 +69,5 @@ WinUI 3 with C++/WinRT is the selected Control Center framework. The current CMa
 
 ## Reversible adoption sandbox
 CI and local CTest include `adoption_tests` (portable transaction simulation) and `windows_adoption_sandbox_tests` (real Registry operations in a unique isolated HKCU Software test key, not a startup key). Run `ctest --test-dir build -C Debug -R adoption --output-on-failure` after rebuilding. The sandbox uses an inert string and encrypted temporary journal, with best-effort cleanup. No ordinary startup entry can be removed or restored by the application yet.
+
+Recovery format IZR3 distinguishes legacy records, read-only user Run backups and sandbox transactions. Adoption/restore currently accept sandbox scope only and require a backend identity match. Legacy backups remain inspectable with inferred scope, not eligible for mutation. Reconciliation is read-only and does not establish causality for an absent entry. Sandbox CI #117 passed; new scope and reconciliation changes await validation. Production mutation remains disabled.
