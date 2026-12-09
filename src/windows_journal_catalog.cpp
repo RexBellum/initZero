@@ -1,4 +1,5 @@
 #include "initzero/windows_journal_catalog.hpp"
+#include "initzero/windows_journal_security.hpp"
 #include <windows.h>
 #include <shlobj.h>
 #include <set>
@@ -44,6 +45,7 @@ JournalCatalog scan_journal_catalog(const std::filesystem::path& root,std::strin
         if(!(attrs&FILE_ATTRIBUTE_DIRECTORY)||(attrs&FILE_ATTRIBUTE_REPARSE_POINT))return fail("Unsafe journal directory");
         if(p==p.root_path())break;
     }
+    if(scope==RecoveryScope::production_run&&!verify_private_journal_object(root,error))return out;
     std::error_code ec;
     for(std::filesystem::directory_iterator it(root,ec),end;!ec&&it!=end;it.increment(ec)){
         if(out.entries.size()>=4096)return fail("Journal catalog limit exceeded");
