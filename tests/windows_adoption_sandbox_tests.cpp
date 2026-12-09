@@ -16,6 +16,7 @@ int main(){
     struct Cleanup{HKEY key;std::wstring path;std::filesystem::path file;~Cleanup(){RegCloseKey(key);RegDeleteKeyExW(HKEY_CURRENT_USER,path.c_str(),KEY_WOW64_64KEY,0);std::error_code ec;std::filesystem::remove(file,ec);}} cleanup{key,key_path,file};
     RecoveryRecord record{{L"InertTest",REG_SZ,{65,0,0,0}}};
     std::string error;if(!current_user_sid(record.owner_sid,error))return 4;
+    record.scope=RecoveryScope::sandbox;record.transaction_id=id;
     auto original=record.original;
     auto set=[&](const RegistrySnapshot& s){return RegSetValueExW(key,s.value_name.c_str(),0,s.type,s.bytes.data(),static_cast<DWORD>(s.bytes.size()))==ERROR_SUCCESS;};
     if(!set(original))return 5;
@@ -32,8 +33,9 @@ int main(){
         [&](const RegistrySnapshot& s){RegistrySnapshot actual;return observe(actual)==Observation::absent&&set(s);},
         [&](const RecoveryRecord& r,bool create){
             RecoveryRecord verified;
-            return save_recovery_record(file,r,create,error)&&load_recovery_record(file,verified,error)&&verified.original==r.original&&verified.stage==r.stage&&verified.owner_sid==r.owner_sid&&verified.registry_view==r.registry_view;
-        }
+            return save_recovery_record(file,r,create,error)&&load_recovery_record(file,verified,error)&&verified.original==r.original&&verified.stage==r.stage&&verified.owner_sid==r.owner_sid&&verified.registry_view==r.registry_view&&verified.scope==r.scope&&verified.transaction_id==r.transaction_id;
+        },
+        [&](const RecoveryRecord& r){return r.scope==RecoveryScope::sandbox&&r.transaction_id==id&&r.owner_sid==record.owner_sid&&r.original==original&&r.registry_view==64;}
     };
     if(adopt(backend,record)!=TransactionResult::completed)return 6;
     RecoveryRecord loaded;if(!load_recovery_record(file,loaded,error)||loaded.stage!=JournalStage::change_verified)return 7;
