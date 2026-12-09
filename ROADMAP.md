@@ -1,6 +1,6 @@
 # initZero roadmap — 2026-12-08
 
-Current phase: 0.2. CI #263 passed profile-bound review; owner confirmed tests. Native service executable screening and reviewed snapshot generation added; validation pending. Production writes disabled.
+Current phase: 0.2. CI #273 passed corrected service screening and snapshot generation; owner confirmed tests. Native observation and read-only consent preflight added; validation pending. Production writes disabled.
 
 Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milestone numbers are planning targets, not released versions.
 
@@ -28,7 +28,8 @@ Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milest
 - [x] Portable conflict-aware production restoration engine and retry tests (CI #243 passed; owner validated).
 - [x] Native negative protection screening integrated into live review (CI #251 passed).
 - [x] Explicit owner-reviewed profile-bound classification and diagnostic CLI (CI #263 passed).
-- [x] Service executable negative screening and production snapshot generation (source; validation pending).
+- [x] Service executable negative screening and production snapshot generation (CI #273 passed build/tests).
+- [x] Native production observation and read-only consent rehearsal (source; validation pending).
 - [ ] Trusted executable protection policy, canonical Windows source identity and explicit approval.
 - [ ] Production journal ACL/path hardening, interruption handling, replay/rollback safeguards and concurrent external changes.
 - [ ] Production managed catalog with multiple applications and per-entry conflict handling.
