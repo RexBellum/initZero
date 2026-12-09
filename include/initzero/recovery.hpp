@@ -13,11 +13,14 @@ struct RegistrySnapshot {
     std::vector<std::uint8_t> bytes;
     bool operator==(const RegistrySnapshot&) const = default;
 };
+enum class RecoveryScope : std::uint32_t { legacy=0, user_run_backup=1, sandbox=2 };
 struct RecoveryRecord {
     RegistrySnapshot original;
     JournalStage stage=JournalStage::captured;
     std::wstring owner_sid; // Empty only for legacy/synthetic records.
-    std::uint32_t registry_view=64; // Fixed HKCU Run scope.
+    std::uint32_t registry_view=64;
+    RecoveryScope scope=RecoveryScope::legacy;
+    std::wstring transaction_id; // Unique sandbox identity; never a production authorization.
 };
 // An absent value is represented by nullptr. Does not authorize restoration.
 RecoveryDecision assess_recovery(const RecoveryRecord& record,const RegistrySnapshot* observed);
