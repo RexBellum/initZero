@@ -95,3 +95,5 @@ The portable adoption consent component binds explicit confirmation to an exact 
 The portable production transaction engine now consumes snapshot-bound consent, requires verified capture and intent journal stages before calling a backend removal callback, and records verified completion only after an absence check. Tests use an in-memory backend; no Windows production writer is registered.
 
 Portable production restoration requires explicit confirmation, reloading a verified production journal, conflict-aware observation and verified completion. If restoration succeeded but journal append failed, a retry can verify the original state without rewriting it. No native production writer is connected.
+
+Native production review now screens Windows system directory paths as protected and rejects promotion of unknown or ambiguous executable paths. This is negative screening only; third-party executables remain unclassified pending a trusted positive policy. No production startup writes are enabled.
