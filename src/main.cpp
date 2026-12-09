@@ -87,7 +87,7 @@ int recovery_command(int argc,wchar_t** argv) {
         std::cout<<"Encrypted Run and StartupApproved backup saved and verified. No Registry changes.\n";return 0;
     }
     if(!initzero::load_recovery_record(argv[2],record,error)){std::cerr<<error<<'\n';return 2;}
-    if(record.scope==initzero::RecoveryScope::sandbox||record.owner_sid.empty()||record.owner_sid!=sid||record.registry_view!=64){std::cerr<<"Backup scope or owner cannot be verified.\n";return 2;}
+    if((record.scope!=initzero::RecoveryScope::legacy&&record.scope!=initzero::RecoveryScope::user_run_backup)||record.owner_sid.empty()||record.owner_sid!=sid||record.registry_view!=64){std::cerr<<"Backup scope or owner cannot be verified.\n";return 2;}
     initzero::RegistrySnapshot observed;
     auto status=initzero::capture_user_run(record.original.value_name,observed,error);
     if(status==initzero::CaptureStatus::unavailable){std::cerr<<error<<'\n';return 2;}
