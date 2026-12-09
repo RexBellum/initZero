@@ -43,6 +43,13 @@ bool initialize_journal_root(const std::filesystem::path& root,std::string& erro
     if(!root.is_absolute()||root.lexically_normal()!=root||GetDriveTypeW(root.root_path().c_str())!=DRIVE_FIXED||!ensure_directory(root)){error="Cannot initialize safe journal root";return false;}
     return scan_journal_catalog(root,error).available;
 }
+bool initialize_production_journal_root(const std::filesystem::path& root,std::string& error){
+    TransactionLock lock;if(!lock.acquire(error))return false;
+    if(!root.is_absolute()||root.lexically_normal()!=root||GetDriveTypeW(root.root_path().c_str())!=DRIVE_FIXED||!ensure_directory(root)){error="Cannot initialize safe production journal root";return false;}
+    auto catalog=scan_journal_catalog(root,error,RecoveryScope::production_run);
+    if(!catalog.permits_production_review()){error="Production journal unavailable or unresolved";return false;}
+    return true;
+}
 bool begin_sandbox_transaction(const std::filesystem::path& root,std::wstring& id,std::string& error){
     TransactionLock lock;if(!lock.acquire(error))return false;
     if(!scan_journal_catalog(root,error).permits_new_transaction()){error="Journal gate blocked; review existing transactions";return false;}
