@@ -87,3 +87,5 @@ Persistent sandbox CLI: `--journal-init` initializes local journal directories, 
 Production journal scope and separate ProductionJournal root resolution are implemented, with production catalog projection and duplicate-source detection. IZR5 records preserve file identity; production records cannot be opened by default sandbox journal APIs. Native Run and approval capture now bind to the process SID hive and reject impersonation. Production writes remain disabled.
 
 `--review-run VALUE` performs preliminary live source and filesystem checks and inspects production journal history under the mutex. It always reports blocked because trusted protection classification and production authorization are not implemented. Missing production journal root is not treated as an empty history. No writes occur.
+
+`--production-journal-init` explicitly initializes the separate production journal directory and checks its history. It never clears existing records or modifies startup entries. CI #217 passed production review and scoped journal tests; owner confirmed Battle.net preliminary source evidence passed.
