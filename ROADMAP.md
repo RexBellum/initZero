@@ -21,7 +21,9 @@
   - [x] In-memory registry snapshot and conflict-aware recovery decision model.
   - [x] Bounded recovery record codec and DPAPI current-user encrypted file storage (source and tests).
   - [x] Read-only HKCU Run capture, explicit view and owner SID in v2 recovery format; backup/inspect CLI source.
-  - [ ] Durable transaction journal, verified restoration and reversible adoption.
+  - [x] Owner validated real read-only Battle.net backup and inspection.
+  - [x] Backend-independent adoption/restoration transaction engine and isolated Registry sandbox test source.
+  - [ ] Validate sandbox CI, bind journal to actual source identity, harden concurrency and replay handling, preserve StartupApproved evidence, and implement ordinary startup adoption.
 - [ ] 0.3: dynamic transition preview and graceful execution.
 - [ ] 0.4: native UI, tray, CLI and recovery UX.
   - [x] Experimental native inventory window and background refresh.
