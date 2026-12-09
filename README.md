@@ -89,3 +89,5 @@ Production journal scope and separate ProductionJournal root resolution are impl
 `--review-run VALUE` performs preliminary live source and filesystem checks and inspects production journal history under the mutex. It always reports blocked because trusted protection classification and production authorization are not implemented. Missing production journal root is not treated as an empty history. No writes occur.
 
 `--production-journal-init` explicitly initializes the separate production journal directory and checks its history. It never clears existing records or modifies startup entries. CI #217 passed production review and scoped journal tests; owner confirmed Battle.net preliminary source evidence passed.
+
+The portable adoption consent component binds explicit confirmation to an exact production recovery snapshot and consumes that consent once, including on rejected attempts. Fresh protection classification and transaction history are required at consumption. This component is not connected to production mutation; protection classification remains unresolved.
