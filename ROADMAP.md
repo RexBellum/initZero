@@ -1,6 +1,6 @@
 # initZero roadmap — 2026-12-08
 
-Current phase: 0.2. CI #283 passed native probe and consent preflight; owner confirmed tests. Private production journal ACL creation and verification added; validation pending. Production writes disabled.
+Current phase: 0.2. CI #298 passed corrected journal security; owner confirmed tests. Isolated native production lifecycle integration registered in CTest; validation pending. Production startup writes disabled.
 
 Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milestone numbers are planning targets, not released versions.
 
@@ -30,7 +30,8 @@ Legend: [x] implemented (validation qualifications noted); [ ] remaining. Milest
 - [x] Explicit owner-reviewed profile-bound classification and diagnostic CLI (CI #263 passed).
 - [x] Service executable negative screening and production snapshot generation (CI #273 passed build/tests).
 - [x] Native production observation and read-only consent rehearsal (CI #283 passed build/tests).
-- [x] Private production journal directory creation and owner/DACL verification (source; validation pending).
+- [x] Private production journal directory creation and owner/DACL verification (CI #298 passed; owner validated).
+- [x] Isolated native Registry lifecycle integration with production transaction engines and private encrypted journals (registered; validation pending).
 - [ ] Trusted executable protection policy, canonical Windows source identity and explicit approval.
 - [ ] Production journal ACL/path hardening, interruption handling, replay/rollback safeguards and concurrent external changes.
 - [ ] Production managed catalog with multiple applications and per-entry conflict handling.
