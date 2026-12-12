@@ -105,3 +105,5 @@ Production review now checks registered Win32 service executable identities thro
 `--preflight-run VALUE PROFILES BINDINGS APP_ID --confirm-nonessential` rehearses live production consent with two snapshots, locked history revalidation and read-only original/approval/file identity observation. It never writes a journal or modifies startup. The profile files are loaded once for this diagnostic, not transaction-safe persistent policy inputs.
 
 Production journal initialization now creates a private directory granting access to the current user and SYSTEM, and verifies existing production directory and record ACLs. Existing directories with broader permissions are rejected without changing them; do not delete existing recovery records. Production Registry writes remain disabled.
+
+The Windows `windows_production_lifecycle_tests` CTest target exercises adoption and restoration engines using a unique inert HKCU Software test key and temporary private production-format journal. It does not touch Windows Run keys or launch applications.
